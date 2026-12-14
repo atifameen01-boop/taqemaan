@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Bayan | Quran Recitation & Parallel Translation</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Amiri Quran (Arabic), Noto Nastaliq Urdu (Urdu), Plus Jakarta Sans (UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for crisp icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        arabic: ['"Amiri Quran"', 'serif'],
+                        urdu: ['"Noto Nastaliq Urdu"', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar for serene reading experience */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(16, 185, 129, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(16, 185, 129, 0.5);
+        }
+
+        /* Proper line-height adjustments for Nastaliq and Quranic script */
+        .urdu-text {
+            line-height: 2.3 !important;
+            word-spacing: 2px;
+        }
+        .arabic-text {
+            line-height: 2.2 !important;
+        }
+
+        /* Active Ayah Highlight Animation */
+        .ayah-active {
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.5), 0 10px 25px -5px rgba(16, 185, 129, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-emerald-500/20 selection:text-emerald-700">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            
+            <!-- Brand & Mobile Menu Trigger -->
+            <div class="flex items-center gap-3">
+                <button id="mobile-sidebar-btn" class="lg:hidden p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Open Surah List">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-800 flex items-center justify-center text-white shadow-md shadow-emerald-600/20">
+                        <i class="fa-solid fa-book-quran text-base"></i>
+                    </div>
+                    <div class="shrink-0">
+                        <h1 class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white leading-tight whitespace-nowrap">Al-Bayan</h1>
+                        <span class="hidden sm:block text-[10px] font-medium text-emerald-600 dark:text-emerald-400 tracking-wide whitespace-nowrap">QURAN &amp; HADITH COMPANION</span>
+                    </div>
+                </div>
+                <!-- Primary Page Switcher: Quran vs Hadith vs Qibla & Solar -->
+                <nav aria-label="Primary Sections" class="hidden md:flex items-center p-1 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200/70 dark:border-slate-700 ml-2 shrink-0">
+                    <button id="nav-quran-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-xs transition cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-book-quran mr-1.5"></i>Quran
+                    </button>
+                    <button id="nav-hadith-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer whitespace-nowrap">
+                        <i class="fa-solid fa-scroll mr-1.5"></i>Hadith
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Reciter Selector & Quick Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Reciter Dropdown -->
+                <div class="hidden sm:flex items-center bg-stone-100 dark:bg-slate-800 rounded-xl px-3 py-1.5 border border-stone-200 dark:border-slate-700">
+                    <i class="fa-solid fa-microphone-lines text-emerald-600 dark:text-emerald-400 text-xs mr-2"></i>
+                    <select id="reciter-select" class="bg-transparent text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none cursor-pointer pr-2">
+                        <option value="ar.alafasy" class="dark:bg-slate-800">Mishary Rashid Alafasy</option>
+                        <option value="ar.abdulbasitmurattal" class="dark:bg-slate-800">Abdul Basit (Murattal)</option>
+                        <option value="ar.husary" class="dark:bg-slate-800">Mahmoud Khalil Al-Husary</option>
+                        <option value="ar.minshawi" class="dark:bg-slate-800">Mohamed Siddiq Al-Minshawi</option>
+                        <option value="ar.abdurrahmaansudais" class="dark:bg-slate-800">Abdurrahmaan As-Sudais</option>
+                    </select>
+                </div>
+
+                <!-- Settings Drawer Toggle -->
+                <button id="settings-toggle-btn" class="p-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-stone-200 dark:border-slate-700 transition" title="Display & Translation Settings">
+                    <i class="fa-solid fa-sliders text-sm"></i>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle-btn" type="button" class="p-2.5 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-stone-200 dark:border-slate-700 transition cursor-pointer" title="Toggle Light / Dark Theme" aria-label="Toggle Light / Dark Theme">
+                    <i id="theme-icon" class="fa-solid fa-moon text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Shell -->
+    <div class="max-w-7xl mx-auto flex min-h-[calc(100vh-4rem)] relative">
+            <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+        <!-- Mobile Quick Page Bar -->
+        <div class="md:hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-30 flex items-center p-1 rounded-full bg-slate-900/95 dark:bg-slate-800/95 text-white shadow-xl border border-slate-700/80 backdrop-blur-md">
+            <button id="mobile-nav-quran-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer">
+                <i class="fa-solid fa-book-quran mr-1"></i>Quran
+            </button>
+            <button id="mobile-nav-hadith-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                <i class="fa-solid fa-scroll mr-1"></i>Hadith
+            </button>
+        </div>
+
+        <!-- Left Sidebar: Surah Index & Bookmarks -->
+        <aside id="surah-sidebar" class="fixed lg:sticky top-0 lg:top-16 left-0 z-50 lg:z-30 w-80 h-screen lg:h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-stone-200/80 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out">
+            
+            <!-- Sidebar Header & Tabs -->
+            <div class="p-4 border-b border-stone-100 dark:border-slate-800 space-y-3">
+                <div class="flex items-center justify-between lg:hidden">
+                    <span class="font-bold text-sm uppercase tracking-wider text-slate-500">Navigation</span>
+                    <button id="close-sidebar-btn" class="p-2 rounded-lg text-slate-500 hover:bg-stone-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Tab Switcher: Surahs vs Bookmarks -->
+                <div class="grid grid-cols-2 p-1 bg-stone-100 dark:bg-slate-800 rounded-xl">
+                    <button id="tab-surahs" class="py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-xs transition">
+                        All Surahs (114)
+                    </button>
+                    <button id="tab-bookmarks" class="py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                        Bookmarks (<span id="bookmark-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div id="surah-search-wrapper" class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="surah-search" placeholder="Search Surah name or number..." class="w-full pl-9 pr-3 py-2 text-xs bg-stone-100 dark:bg-slate-800/90 border border-stone-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/40 text-slate-800 dark:text-slate-100 placeholder-slate-400">
+                </div>
+            </div>
+
+            <!-- Surah List Container -->
+            <div id="surah-list" class="flex-1 overflow-y-auto p-3 space-y-1.5">
+                <!-- Populated dynamically via JS -->
+                <div class="animate-pulse space-y-2 p-2">
+                    <div class="h-12 bg-stone-200 dark:bg-slate-800 rounded-xl"></div>
+                    <div class="h-12 bg-stone-200 dark:bg-slate-800 rounded-xl"></div>
+                    <div class="h-12 bg-stone-200 dark:bg-slate-800 rounded-xl"></div>
+                </div>
+            </div>
+
+            <!-- Bookmarks List Container (Hidden by default) -->
+            <div id="bookmarks-list" class="hidden flex-1 overflow-y-auto p-3 space-y-2">
+                <!-- Populated dynamically -->
+            </div>
+        </aside>
+
+        <!-- Main Reading & Recitation Area -->
+        <main class="flex-1 min-w-0 pb-32 px-4 sm:px-6 lg:px-10 pt-6">
+            
+            <!-- Surah Hero Banner -->
+            <div id="surah-banner" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-900 text-white p-6 sm:p-8 mb-6 shadow-xl shadow-emerald-950/10">
+                <!-- Decorative Geometric Pattern Overlay -->
+                <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.8) 1px, transparent 0); background-size: 24px 24px;"></div>
+                
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-emerald-200 text-xs font-medium mb-3">
+                            <span id="banner-revelation">Meccan</span>
+                            <span>•</span>
+                            <span id="banner-ayah-count">7 Verses</span>
+                        </div>
+                        <h2 id="banner-english-name" class="text-2xl sm:text-3xl font-bold tracking-tight">Al-Fatihah</h2>
+                        <p id="banner-meaning" class="text-emerald-200/90 text-sm mt-0.5">The Opening</p>
+                    </div>
+
+                    <div class="flex flex-col sm:items-end justify-between gap-3">
+                        <div id="banner-arabic-name" class="font-arabic text-3xl sm:text-4xl text-amber-300 drop-shadow-xs">
+                            سُورَةُ ٱلْفَاتِحَةِ
+                        </div>
+                        <button id="play-surah-btn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-semibold text-xs shadow-md transition cursor-pointer">
+                            <i class="fa-solid fa-play"></i>
+                            <span>Recite Full Surah</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bismillah Header (Shown for all Surahs except Surah 9 At-Tawbah) -->
+                <div id="bismillah-header" class="hidden relative z-10 mt-6 pt-5 border-t border-white/15 text-center">
+                    <p class="font-arabic text-2xl sm:text-3xl text-white/95 tracking-wide">
+                        بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mobile Reciter & Quick Layout Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5 bg-white dark:bg-slate-900 p-3 rounded-2xl border border-stone-200/80 dark:border-slate-800 shadow-xs">
+                <div class="flex items-center gap-2 sm:hidden w-full">
+                    <i class="fa-solid fa-microphone-lines text-emerald-600 text-xs"></i>
+                    <select id="mobile-reciter-select" class="flex-1 bg-stone-100 dark:bg-slate-800 text-xs font-medium rounded-lg px-2.5 py-2 focus:outline-none">
+                        <option value="ar.alafasy">Mishary Rashid Alafasy</option>
+                        <option value="ar.abdulbasitmurattal">Abdul Basit (Murattal)</option>
+                        <option value="ar.husary">Mahmoud Khalil Al-Husary</option>
+                        <option value="ar.minshawi">Mohamed Siddiq Al-Minshawi</option>
+                        <option value="ar.abdurrahmaansudais">Abdurrahmaan As-Sudais</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span class="font-medium text-slate-700 dark:text-slate-300">Translations:</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-medium border border-emerald-200/60 dark:border-emerald-800/60">Sahih Int. (EN)</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-medium border border-amber-200/60 dark:border-amber-800/60">Jalandhry (UR)</span>
+                </div>
+
+                <!-- View Mode Toggle: Parallel Columns vs Stacked -->
+                <div class="flex items-center gap-1.5 ml-auto">
+                    <span class="text-[11px] text-slate-400 hidden md:inline mr-1">Translation Layout:</span>
+                    <button id="layout-parallel-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition" title="Side-by-Side Parallel Columns">
+                        <i class="fa-solid fa-table-columns mr-1"></i> Parallel
+                    </button>
+                    <button id="layout-stacked-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition" title="Vertical Stacked View">
+                        <i class="fa-solid fa-bars-staggered mr-1"></i> Stacked
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading-state" class="py-20 text-center space-y-4">
+                <div class="inline-block w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Loading Surah & Parallel Translations...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="hidden py-16 px-6 text-center bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-3xl space-y-3">
+                <i class="fa-solid fa-circle-exclamation text-3xl text-red-500"></i>
+                <h3 class="font-bold text-slate-900 dark:text-white">Unable to Load Surah</h3>
+                <p id="error-message" class="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">Please check your internet connection and try again.</p>
+                <button id="retry-btn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">
+                    Retry Loading
+                </button>
+            </div>
+
+            <!-- Ayahs Feed Container -->
+            <div id="ayahs-container" class="space-y-5">
+                <!-- Ayah cards injected dynamically -->
+            </div>
+
+            <!-- Bottom Surah Navigation -->
+            <div id="surah-footer-nav" class="hidden mt-10 pt-6 border-t border-stone-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                <button id="prev-surah-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-emerald-500 text-xs font-semibold transition disabled:opacity-40 disabled:pointer-events-none">
+                    <i class="fa-solid fa-arrow-left text-emerald-600"></i>
+                    <span>Previous Surah</span>
+                </button>
+                <button id="next-surah-btn" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 hover:border-emerald-500 text-xs font-semibold transition disabled:opacity-40 disabled:pointer-events-none">
+                    <span>Next Surah</span>
+                    <i class="fa-solid fa-arrow-right text-emerald-600"></i>
+                </button>
+            </div>
+
+            <!-- Translation & Source Reference Footer -->
+            <footer class="mt-10 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 text-xs text-slate-600 dark:text-slate-400 shadow-xs space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-slate-800">
+                    <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200 text-sm">
+                        <i class="fa-solid fa-book-open-reader text-emerald-600 dark:text-emerald-400"></i>
+                        <span>Quran Translation &amp; Recitation References</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">English &amp; Urdu Translations</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- English Translation Reference -->
+                    <div class="p-3.5 rounded-2xl bg-stone-50/90 dark:bg-slate-800/50 border border-stone-200/60 dark:border-slate-800 space-y-1">
+                        <p class="font-bold text-slate-800 dark:text-slate-100">English Translation: Sahih International</p>
+                        <p class="leading-relaxed">
+                            Translated by <span class="font-medium text-slate-700 dark:text-slate-300">Umm Muhammad</span> (Emily Assami, Mary Kennedy, and Amatullah Bantley); published by <span class="font-medium text-slate-700 dark:text-slate-300">Al-Muntada Al-Islami Trust</span> / <span class="font-medium text-slate-700 dark:text-slate-300">Dar Abul Qasim</span>.
+                        </p>
+                    </div>
+
+                    <!-- Urdu Translation Reference -->
+                    <div class="p-3.5 rounded-2xl bg-amber-50/50 dark:bg-slate-800/50 border border-amber-200/60 dark:border-slate-800 space-y-1">
+                        <p class="font-bold text-slate-800 dark:text-slate-100">Urdu Translation: Fateh Muhammad Jalandhry (فتح محمد جالندھری)</p>
+                        <p class="leading-relaxed">
+                            Classical Urdu translation of the meanings of the Noble Quran by <span class="font-medium text-slate-700 dark:text-slate-300">Maulana Fateh Muhammad Khan Jalandhry</span> (1860–1940), widely published in Pakistan and South Asia.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-stone-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <p>Arabic Script: <span class="text-slate-600 dark:text-slate-300 font-medium">Uthmani Script</span> • Includes Roman Transliteration and verse-by-verse audio recitation.</p>
+                    <p class="shrink-0">For study &amp; recitation aid</p>
+                </div>
+            </footer>
+        </main>
+
+        <!-- Dedicated Hadith Page View -->
+        <section id="hadith-page" class="hidden flex-1 min-w-0 pb-32 px-4 sm:px-6 lg:px-10 pt-6 space-y-6">
+            <!-- Hadith Hero & Search Bar -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 text-white p-6 sm:p-8 shadow-xl shadow-emerald-950/10">
+                <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.85) 1px, transparent 0); background-size: 24px 24px;"></div>
+
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-xs text-emerald-200 text-xs font-medium">
+                        <i class="fa-solid fa-scroll text-amber-300"></i>
+                        <span>Hadith Books • حدیث کی کتابیں</span>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Hadith Collections in Arabic, English &amp; Urdu</h2>
+                        <p class="text-emerald-100/85 text-sm mt-1">
+                            Explore major authentic collections, browse by topic, or search a keyword or reference like <span class="font-semibold text-amber-300">Bukhari 6011</span> or <span class="font-semibold text-amber-300">patience</span>.
+                        </p>
+                    </div>
+
+                    <form id="hadith-search-form" class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="hadith-search-input" placeholder="Search a word, topic, or reference like Bukhari 1..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 text-xs sm:text-sm shadow-md focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </div>
+                        <button type="submit" class="px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm shadow-md transition cursor-pointer shrink-0">
+                            Find
+                        </button>
+                        <button type="button" id="hadith-clear-search-btn" class="hidden px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs transition cursor-pointer shrink-0">
+                            Reset
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Hadith of the Day Card -->
+            <div id="hadith-of-the-day" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-emerald-200/80 dark:border-emerald-900/70 shadow-xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-slate-800">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-bold text-xs border border-amber-200/70 dark:border-amber-800/60">
+                            Hadith of the Day • آج کی حدیث
+                        </span>
+                        <span id="hotd-ref" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Sahih Bukhari 6011</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="hotd-read-btn" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white text-xs font-semibold transition cursor-pointer">
+                            Open Book &amp; Chapter
+                        </button>
+                        <button type="button" id="hotd-copy-btn" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 transition cursor-pointer" title="Copy Hadith of the Day">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+                <p id="hotd-arabic" dir="rtl" lang="ar" class="arabic-text font-arabic text-right text-slate-900 dark:text-white text-2xl sm:text-3xl"></p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+                    <div class="p-4 rounded-2xl bg-stone-50/90 dark:bg-slate-800/50 border border-stone-200/60 dark:border-slate-800">
+                        <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">English</span>
+                        <p id="hotd-narrator" class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1"></p>
+                        <p id="hotd-english" class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-amber-50/50 dark:bg-slate-800/50 border border-amber-200/60 dark:border-slate-800">
+                        <div class="flex justify-end mb-1">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">اردو ترجمہ</span>
+                        </div>
+                        <p id="hotd-urdu" dir="rtl" lang="ur" class="urdu-text font-urdu text-right text-slate-800 dark:text-slate-100 text-base sm:text-lg"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Where to Start (Featured Books) -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Where to start</h3>
+                    <span class="text-xs text-slate-400">Foundational collections</span>
+                </div>
+                <div id="hadith-featured-books" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- All Collections -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">All collections</h3>
+                    <span class="text-xs text-slate-400">Major Hadith books</span>
+                </div>
+                <div id="hadith-all-books" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Read by Topic -->
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Read by topic</h3>
+                    <span class="text-xs text-slate-400">Curated themes in English &amp; Urdu</span>
+                </div>
+                <div id="hadith-topics-container" class="flex flex-wrap gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Active Hadith Reader / Search & Topic Results -->
+            <div id="hadith-reader-section" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-stone-200/80 dark:border-slate-800 shadow-xs space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-stone-100 dark:border-slate-800">
+                    <div>
+                        <span id="hadith-reader-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold mb-1">
+                            Selected Book
+                        </span>
+                        <h3 id="hadith-reader-title" class="text-xl font-bold text-slate-900 dark:text-white">Sahih al-Bukhari • صحیح البخاری</h3>
+                        <p id="hadith-reader-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Select a chapter or topic to browse hadiths with parallel English &amp; Urdu translations.</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="hadith-chapter-select" class="bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer">
+                            <!-- Populated via JS -->
+                        </select>
+                        <button type="button" id="hadith-prev-chapter-btn" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <button type="button" id="hadith-next-chapter-btn" class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="hadith-items-list" class="space-y-4">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Hadith References Footer -->
+            <footer class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-5 sm:p-6 text-xs text-slate-600 dark:text-slate-400 shadow-xs space-y-2">
+                <div class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200 text-sm">
+                    <i class="fa-solid fa-scroll text-emerald-600 dark:text-emerald-400"></i>
+                    <span>Hadith Collections &amp; Translation Notes</span>
+                </div>
+                <p class="leading-relaxed">
+                    Hadith entries include Arabic text, English translation, and Urdu translation (<span class="font-medium text-slate-700 dark:text-slate-300">اردو ترجمہ</span>) across major collections and daily topics.
+                </p>
+            </footer>
+        </section>
+    </div>
+
+    <!-- Settings Drawer Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden">
+        <div id="settings-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+        <div class="fixed right-0 top-0 bottom-0 w-full max-w-sm bg-white dark:bg-slate-900 border-l border-stone-200 dark:border-slate-800 p-6 overflow-y-auto shadow-2xl flex flex-col justify-between">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between pb-4 border-b border-stone-200 dark:border-slate-800">
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-emerald-600"></i>
+                        Reading & Audio Settings
+                    </h3>
+                    <button id="close-settings-btn" class="p-2 rounded-lg text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Arabic Font Size -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span>Arabic Script Size</span>
+                        <span id="arabic-size-label" class="text-emerald-600">32px</span>
+                    </div>
+                    <input type="range" id="arabic-size-slider" min="22" max="48" value="32" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+
+                <!-- English Translation Font Size -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span>English Translation Size</span>
+                        <span id="english-size-label" class="text-emerald-600">15px</span>
+                    </div>
+                    <input type="range" id="english-size-slider" min="13" max="22" value="15" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+
+                <!-- Urdu Translation Font Size -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span>Urdu Translation Size</span>
+                        <span id="urdu-size-label" class="text-emerald-600">19px</span>
+                    </div>
+                    <input type="range" id="urdu-size-slider" min="15" max="28" value="19" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+
+                <!-- Roman Transliteration Font Size -->
+                <div class="space-y-2">
+                    <div class="flex justify-between text-xs font-semibold">
+                        <span>Roman Transliteration Size</span>
+                        <span id="translit-size-label" class="text-emerald-600">14px</span>
+                    </div>
+                    <input type="range" id="translit-size-slider" min="12" max="22" value="14" class="w-full accent-emerald-600 cursor-pointer">
+                </div>
+
+                <!-- Translation & Transliteration Visibility Toggles -->
+                <div class="space-y-3 pt-2 border-t border-stone-100 dark:border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Visible Languages & Reading Aid</span>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 cursor-pointer">
+                        <div>
+                            <span class="text-xs font-medium block">Show Roman Transliteration</span>
+                            <span class="text-[11px] text-slate-400">Arabic pronunciation in English/Roman letters</span>
+                        </div>
+                        <input type="checkbox" id="toggle-transliteration" checked class="w-4 h-4 accent-emerald-600 rounded">
+                    </label>
+                    
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 cursor-pointer">
+                        <span class="text-xs font-medium">Show English Translation</span>
+                        <input type="checkbox" id="toggle-english" checked class="w-4 h-4 accent-emerald-600 rounded">
+                    </label>
+
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 cursor-pointer">
+                        <span class="text-xs font-medium">Show Urdu Translation (اردو)</span>
+                        <input type="checkbox" id="toggle-urdu" checked class="w-4 h-4 accent-emerald-600 rounded">
+                    </label>
+                </div>
+
+                <!-- Recitation Repeat Mode -->
+                <div class="space-y-2 pt-2 border-t border-stone-100 dark:border-slate-800">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Memorization & Practice</span>
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 cursor-pointer">
+                        <div>
+                            <span class="text-xs font-medium block">Repeat Current Ayah</span>
+                            <span class="text-[11px] text-slate-400">Loops single verse for Hifz practice</span>
+                        </div>
+                        <input type="checkbox" id="toggle-repeat-ayah" class="w-4 h-4 accent-emerald-600 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-slate-800/60 cursor-pointer">
+                        <div>
+                            <span class="text-xs font-medium block">Auto-Scroll Active Ayah</span>
+                            <span class="text-[11px] text-slate-400">Follows recitation smoothly</span>
+                        </div>
+                        <input type="checkbox" id="toggle-autoscroll" checked class="w-4 h-4 accent-emerald-600 rounded">
+                    </label>
+                </div>
+            </div>
+
+            <button id="reset-settings-btn" class="w-full py-2.5 mt-6 rounded-xl border border-stone-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+                Reset Defaults
+            </button>
+        </div>
+    </div>
+
+    <!-- Sticky Bottom Audio Player Bar -->
+    <div id="audio-player-bar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-stone-200 dark:border-slate-800 shadow-[0_-8px_30px_rgba(0,0,0,0.06)] transition-transform duration-300">
+        <!-- Progress Bar -->
+        <div id="audio-progress-container" class="w-full h-1.5 bg-stone-200 dark:bg-slate-800 cursor-pointer group">
+            <div id="audio-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 w-0 transition-all duration-150 relative">
+                <div class="w-3 h-3 rounded-full bg-emerald-600 border-2 border-white dark:border-slate-900 absolute right-0 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition"></div>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+            <!-- Current Playing Info -->
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-200/70 dark:border-emerald-800/70 flex items-center justify-center text-emerald-700 dark:text-emerald-400 font-bold text-xs shrink-0" id="player-badge">
+                    1:1
+                </div>
+                <div class="min-w-0">
+                    <p id="player-title" class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">Al-Fatihah • Ayah 1</p>
+                    <p id="player-reciter" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Mishary Rashid Alafasy</p>
+                </div>
+            </div>
+
+            <!-- Main Transport Controls -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <button id="prev-ayah-btn" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" title="Previous Ayah">
+                    <i class="fa-solid fa-backward-step"></i>
+                </button>
+                <button id="main-play-btn" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-600/25 transition cursor-pointer" title="Play / Pause">
+                    <i id="main-play-icon" class="fa-solid fa-play ml-0.5"></i>
+                </button>
+                <button id="next-ayah-btn" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" title="Next Ayah">
+                    <i class="fa-solid fa-forward-step"></i>
+                </button>
+            </div>
+
+            <!-- Playback Speed & Repeat Indicator -->
+            <div class="hidden md:flex items-center justify-end gap-3 flex-1">
+                <button id="player-repeat-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-emerald-600 transition" title="Toggle Single Ayah Loop">
+                    <i class="fa-solid fa-repeat mr-1"></i> Loop Off
+                </button>
+                <select id="playback-speed" class="bg-stone-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 rounded-lg px-2.5 py-1.5 border border-stone-200 dark:border-slate-700 focus:outline-none cursor-pointer">
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                </select>
+                <span id="audio-time" class="text-[11px] font-mono text-slate-400 w-20 text-right">00:00 / 00:00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (Replaces alert()) -->
+    <div id="toast-notification" class="fixed bottom-24 right-5 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-slate-900 dark:bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 dark:border-emerald-800 flex items-center gap-2.5 text-xs font-medium">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toast-message">Copied to clipboard</span>
+        </div>
+    </div>
+
+    <!-- Hidden HTML5 Audio Element -->
+    <audio id="quran-audio" preload="auto"></audio>
+
+    <script>
+        /**
+         * Al-Bayan Quran Application
+         * Features:
+         * - Fetches all 114 Surahs metadata from AlQuran.cloud API
+         * - Parallel editions: quran-uthmani (Arabic), en.sahih (English), ur.jalandhry (Urdu)
+         * - Synchronized Ayah-by-Ayah Audio Playback with EveryAyah / Islamic Network CDN
+         * - Parallel side-by-side or stacked reading layouts, font scaling, Hifz loop, and bookmarks
+         */
+
+        const API_BASE = 'https://api.alquran.cloud/v1';
+
+        const RECITER_NAMES = {
+            'ar.alafasy': 'Mishary Rashid Alafasy',
+            'ar.abdulbasitmurattal': 'Abdul Basit (Murattal)',
+            'ar.husary': 'Mahmoud Khalil Al-Husary',
+            'ar.minshawi': 'Mohamed Siddiq Al-Minshawi',
+            'ar.abdurrahmaansudais': 'Abdurrahmaan As-Sudais'
+        };
+
+        const RECITER_AUDIO_SOURCES = {
+            'ar.alafasy': {
+                islamicNetworkId: 'ar.alafasy',
+                everyAyahFolder: 'Alafasy_128kbps'
+            },
+            'ar.abdulbasitmurattal': {
+                islamicNetworkId: 'ar.abdulbasitmurattal',
+                everyAyahFolder: 'Abdul_Basit_Murattal_192kbps'
+            },
+            'ar.husary': {
+                islamicNetworkId: 'ar.husary',
+                everyAyahFolder: 'Husary_128kbps'
+            },
+            'ar.minshawi': {
+                islamicNetworkId: 'ar.minshawi',
+                everyAyahFolder: 'Minshawi_Murattal_128kbps'
+            },
+            'ar.abdurrahmaansudais': {
+                islamicNetworkId: 'ar.abdurrahmaansudais',
+                everyAyahFolder: 'Abdurrahmaan_As-Sudais_192kbps'
+            }
+        };
+        
+        // Application State
+        const state = {
+            activePage: localStorage.getItem('albayan_active_page') || 'quran', // 'quran' or 'hadith'
+            surahs: [],
+            currentSurahNumber: 1,
+            currentSurahData: null, // Merged array of { numberInSurah, globalNumber, arabic, english, urdu }
+            currentSurahMeta: null,
+            activeAyahIndex: 0,
+            isPlaying: false,
+            reciter: localStorage.getItem('albayan_reciter') || 'ar.alafasy',
+            layout: localStorage.getItem('albayan_layout') || 'parallel', // 'parallel' or 'stacked'
+            arabicSize: parseInt(localStorage.getItem('albayan_arabic_size')) || 32,
+            englishSize: parseInt(localStorage.getItem('albayan_english_size')) || 15,
+            urduSize: parseInt(localStorage.getItem('albayan_urdu_size')) || 19,
+            translitSize: parseInt(localStorage.getItem('albayan_translit_size')) || 14,
+            showTransliteration: localStorage.getItem('albayan_show_tr') !== 'false',
+            showEnglish: localStorage.getItem('albayan_show_en') !== 'false',
+            showUrdu: localStorage.getItem('albayan_show_ur') !== 'false',
+            repeatAyah: false,
+            autoScroll: true,
+            bookmarks: JSON.parse(localStorage.getItem('albayan_bookmarks') || '[]'),
+            hadithBookId: localStorage.getItem('albayan_hadith_book') || 'bukhari',
+            hadithChapterIndex: 0,
+            hadithTopic: null,
+            hadithSearchQuery: '',
+            darkMode: localStorage.getItem('albayan_theme') === 'dark' || 
+                      (!localStorage.getItem('albayan_theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        };
+
+        const HADITH_BOOKS = [
+            {
+                id: 'bukhari',
+                slug: 'eng-bukhari',
+                urduSlug: 'urd-bukhari',
+                arabicSlug: 'ara-bukhari',
+                name: 'Sahih Bukhari',
+                urduName: 'صحیح البخاری',
+                description: 'The most authentic book of hadith',
+                countLabel: '7,282 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: true
+            },
+            {
+                id: 'muslim',
+                slug: 'eng-muslim',
+                urduSlug: 'urd-muslim',
+                arabicSlug: 'ara-muslim',
+                name: 'Sahih Muslim',
+                urduName: 'صحیح مسلم',
+                description: 'Second only to Bukhari in authenticity',
+                countLabel: '7,570 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: true
+            },
+            {
+                id: 'riyadussaliheen',
+                slug: 'eng-riyadussaliheen',
+                urduSlug: 'urd-riyadussaliheen',
+                arabicSlug: 'ara-riyadussaliheen',
+                name: 'Riyad-us-Saliheen',
+                urduName: 'ریاض الصالحین',
+                description: 'Hadith for daily life, by theme: a good place to begin',
+                countLabel: '1,750 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: true
+            },
+            {
+                id: 'abudawud',
+                slug: 'eng-abudawud',
+                urduSlug: 'urd-abudawud',
+                arabicSlug: 'ara-abudawud',
+                name: 'Sunan Abu Dawood',
+                urduName: 'سنن ابو داؤد',
+                description: 'Hadith on prayer, family and daily life',
+                countLabel: '5,295 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: false
+            },
+            {
+                id: 'tirmidhi',
+                slug: 'eng-tirmidhi',
+                urduSlug: 'urd-tirmidhi',
+                arabicSlug: 'ara-tirmidhi',
+                name: 'Sunan At-Tirmidhi',
+                urduName: 'سنن الترمذی',
+                description: 'With a note on how strong each hadith is',
+                countLabel: '3,977 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: false
+            },
+            {
+                id: 'nasai',
+                slug: 'eng-nasai',
+                urduSlug: 'urd-nasai',
+                arabicSlug: 'ara-nasai',
+                name: 'Sunan An Nasai',
+                urduName: 'سنن النسائی',
+                description: 'A careful selection, much of it on prayer',
+                countLabel: '5,772 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: false
+            },
+            {
+                id: 'ibnmajah',
+                slug: 'eng-ibnmajah',
+                urduSlug: 'urd-ibnmajah',
+                arabicSlug: 'ara-ibnmajah',
+                name: 'Sunan Ibne-Majah',
+                urduName: 'سنن ابنِ ماجہ',
+                description: 'The sixth of the six famous books',
+                countLabel: '4,346 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: false
+            },
+            {
+                id: 'malik',
+                slug: 'eng-malik',
+                urduSlug: 'urd-malik',
+                arabicSlug: 'ara-malik',
+                name: 'Muwatta Imam Malik',
+                urduName: 'مؤطا امام مالک',
+                description: 'The earliest collection, from Madinah',
+                countLabel: '1,740 hadith',
+                hasUrdu: true,
+                hasEnglish: true,
+                featured: false
+            }
+        ];
+
+        const HADITH_TOPICS = [
+            { id: 'niyyah', en: 'Intention (Niyyah)', ur: 'نیت' },
+            { id: 'sabr', en: 'Patience (Sabr)', ur: 'صبر' },
+            { id: 'walidain', en: 'Parents (Walidain)', ur: 'والدین' },
+            { id: 'ghussa', en: 'Anger (Ghussa)', ur: 'غصہ' },
+            { id: 'rahmat', en: 'Kindness and Mercy (Rahmat)', ur: 'رحم اور نرمی' },
+            { id: 'akhlaq', en: 'Good Character (Akhlaq)', ur: 'حسن اخلاق' },
+            { id: 'muskurana', en: 'Smiling (Muskurana)', ur: 'مسکراہٹ' },
+            { id: 'sadaqah', en: 'Charity (Sadaqah)', ur: 'صدقہ' },
+            { id: 'salah', en: 'Importance of Salah (Namaz)', ur: 'نماز' },
+            { id: 'ilm', en: 'Knowledge (Ilm)', ur: 'علم' },
+            { id: 'quran', en: 'Reading and Learning the Quran', ur: 'قرآن پڑھنا' },
+            { id: 'dhikr', en: 'Remembrance of Allah (Dhikr)', ur: 'ذکر' },
+            { id: 'dua', en: 'Making Dua (Supplication)', ur: 'دعا' },
+            { id: 'tongue', en: 'The Tongue: Speak Good or Stay Silent', ur: 'زبان کی حفاظت' }
+        ];
+
+        const CURATED_HADITHS = [
+            {
+                bookId: 'bukhari',
+                bookName: 'Sahih Bukhari',
+                urduBookName: 'صحیح البخاری',
+                reference: 'Sahih Bukhari 6011',
+                chapter: 'Good Manners and Form (Al-Adab)',
+                topics: ['rahmat', 'akhlaq'],
+                narrator: "Narrated An-Nu'man bin Bashir (RA):",
+                arabic: 'مَثَلُ الْمُؤْمِنِينَ فِي تَوَادِّهِمْ وَتَرَاحُمِهِمْ وَتَعَاطُفِهِمْ مَثَلُ الْجَسَدِ إِذَا اشْتَكَى مِنْهُ عُضْوٌ تَدَاعَى لَهُ سَائِرُ الْجَسَدِ بِالسَّهَرِ وَالْحُمَّى',
+                english: 'You see the believers as regards their being merciful among themselves and showing love among themselves and being kind, resembling one body, so that, if any part of the body is not well then the whole body shares the sleeplessness (insomnia) and fever with it.',
+                urdu: 'آپس کی محبت، رحمت اور مہربانی میں مومنوں کی مثال ایک جسم کی سی ہے کہ جب اس کا کوئی عضو بیمار ہوتا ہے تو سارا جسم بے خوابی اور بخار میں اس کے ساتھ شریک ہوتا ہے۔'
+            },
+            {
+                bookId: 'bukhari',
+                bookName: 'Sahih Bukhari',
+                urduBookName: 'صحیح البخاری',
+                reference: 'Sahih Bukhari 1',
+                chapter: 'Revelation (Bad\' al-Wahy)',
+                topics: ['niyyah'],
+                narrator: "Narrated 'Umar bin Al-Khattab (RA):",
+                arabic: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى',
+                english: 'The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.',
+                urdu: 'اعمال کا دارومدار نیتوں پر ہے اور ہر شخص کے لیے وہی کچھ ہے جس کی اس نے نیت کی۔'
+            },
+            {
+                bookId: 'bukhari',
+                bookName: 'Sahih Bukhari',
+                urduBookName: 'صحیح البخاری',
+                reference: 'Sahih Bukhari 6114',
+                chapter: 'Good Manners and Form (Al-Adab)',
+                topics: ['ghussa', 'sabr', 'tongue'],
+                narrator: "Narrated Abu Hurairah (RA):",
+                arabic: 'لَيْسَ الشَّدِيدُ بِالصُّرَعَةِ، إِنَّمَا الشَّدِيدُ الَّذِي يَمْلِكُ نَفْسَهُ عِنْدَ الْغَضَبِ',
+                english: 'The strong is not the one who overcomes the people by his strength, but the strong is the one who controls himself while in anger.',
+                urdu: 'پہلوان وہ نہیں جو (کشتی میں) پچھاڑ دے بلکہ طاقتور وہ ہے جو غصے کے وقت اپنے آپ پر قابو رکھے۔'
+            },
+            {
+                bookId: 'muslim',
+                bookName: 'Sahih Muslim',
+                urduBookName: 'صحیح مسلم',
+                reference: 'Sahih Muslim 223',
+                chapter: 'The Book of Purification (Kitab al-Taharah)',
+                topics: ['sabr', 'dhikr'],
+                narrator: "Narrated Abu Malik al-Ash'ari (RA):",
+                arabic: 'الطُّهُورُ شَطْرُ الإِيمَانِ وَالْحَمْدُ لِلَّهِ تَمْلأُ الْمِيزَانَ',
+                english: 'Purity is half of faith, and Al-hamdulillah (praise be to Allah) fills the scale.',
+                urdu: 'پاکیزگی نصف ایمان ہے اور الحمد للہ میزان کو بھر دیتی ہے۔'
+            },
+            {
+                bookId: 'riyadussaliheen',
+                bookName: 'Riyad-us-Saliheen',
+                urduBookName: 'ریاض الصالحین',
+                reference: 'Riyad-us-Saliheen 25',
+                chapter: 'The Book of Miscellany / Patience',
+                topics: ['sabr', 'walidain'],
+                narrator: "Narrated Abu Sa'id al-Khudri (RA):",
+                arabic: 'وَمَنْ يَسْتَعْفِفْ يُعِفَّهُ اللَّهُ، وَمَنْ يَسْتَغْنِ يُغْنِهِ اللَّهُ، وَمَنْ يَتَصَبَّرْ يُصَبِّرْهُ اللَّهُ',
+                english: 'Whoever seeks abstinence from sin, Allah will grant him abstinence; whoever seeks self-sufficiency, Allah will make him self-sufficient; and whoever tries to be patient, Allah will bestow patience upon him.',
+                urdu: 'جو شخص (سوال اور گناہ سے) بچنا چاہتا ہے اللہ اسے بچا لیتا ہے، جو بے نیاز ہونا چاہتا ہے اللہ اسے بے نیاز کر دیتا ہے، اور جو صبر اختیار کرتا ہے اللہ اسے صبر کی توفیق عطا فرماتا ہے۔'
+            },
+            {
+                bookId: 'tirmidhi',
+                bookName: 'Sunan At-Tirmidhi',
+                urduBookName: 'سنن الترمذی',
+                reference: 'Sunan At-Tirmidhi 1956',
+                chapter: 'Chapters on Righteousness and Maintaining Good Relations',
+                topics: ['muskurana', 'sadaqah', 'akhlaq'],
+                narrator: "Narrated Abu Dharr (RA):",
+                arabic: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
+                english: 'Your smiling in the face of your brother is charity for you.',
+                urdu: 'تمہارا اپنے بھائی کے سامنے مسکرانا بھی تمہارے لیے صدقہ ہے۔'
+            },
+            {
+                bookId: 'abudawud',
+                bookName: 'Sunan Abu Dawood',
+                urduBookName: 'سنن ابو داؤد',
+                reference: 'Sunan Abu Dawood 1488',
+                chapter: 'Prayer (Kitab Al-Salat) - Supplication',
+                topics: ['dua', 'salah'],
+                narrator: "Narrated Anas bin Malik (RA):",
+                arabic: 'الدُّعَاءُ مُخُّ الْعِبَادَةِ',
+                english: 'Supplication (Dua) is the essence (marrow) of worship.',
+                urdu: 'دعا عبادت کا مغز (خلاصہ) ہے۔'
+            },
+            {
+                bookId: 'ibnmajah',
+                bookName: 'Sunan Ibne-Majah',
+                urduBookName: 'سنن ابنِ ماجہ',
+                reference: 'Sunan Ibn Majah 224',
+                chapter: 'The Book of the Sunnah - Seeking Knowledge',
+                topics: ['ilm', 'quran'],
+                narrator: "Narrated Anas bin Malik (RA):",
+                arabic: 'طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ',
+                english: 'Seeking knowledge is a duty upon every Muslim.',
+                urdu: 'علم حاصل کرنا ہر مسلمان پر فرض ہے۔'
+            },
+            {
+                bookId: 'nasai',
+                bookName: 'Sunan An Nasai',
+                urduBookName: 'سنن النسائی',
+                reference: 'Sunan an-Nasa\'i 457',
+                chapter: 'The Book of Prayer (Kitab as-Salah)',
+                topics: ['salah', 'walidain'],
+                narrator: "Narrated Abu Hurairah (RA):",
+                arabic: 'إِنَّ أَوَّلَ مَا يُحَاسَبُ بِهِ الْعَبْدُ يَوْمَ الْقِيَامَةِ مِنْ عَمَلِهِ صَلَاتُهُ',
+                english: 'The first thing of his deeds for which a slave will be held accountable on the Day of Resurrection will be his Salah (prayer).',
+                urdu: 'قیامت کے دن بندے کے اعمال میں سب سے پہلے اس کی نماز کا حساب لیا جائے گا۔'
+            },
+            {
+                bookId: 'malik',
+                bookName: 'Muwatta Imam Malik',
+                urduBookName: 'مؤطا امام مالک',
+                reference: 'Muwatta Malik 1695',
+                chapter: 'Good Character',
+                topics: ['akhlaq', 'tongue'],
+                narrator: "Narrated Yahya from Malik:",
+                arabic: 'بُعِثْتُ لِأُتَمِّمَ مَكَارِمَ الأَخْلاقِ',
+                english: 'I have been sent to perfect good character.',
+                urdu: 'میں بہترین اخلاق کی تکمیل کے لیے بھیجا گیا ہوں۔'
+            }
+        ];
+
+        const HADITH_API_BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions';
+        let hadithBookCache = {};
+
+        const QIBLA_PRESET_CITIES = {
+            tabuk: { name: 'Tabuk, Saudi Arabia', lat: 28.3838, lon: 36.5550 },
+            makkah: { name: 'Makkah, Saudi Arabia', lat: 21.4225, lon: 39.8262 },
+            madinah: { name: 'Madinah, Saudi Arabia', lat: 24.5247, lon: 39.5692 },
+            riyadh: { name: 'Riyadh, Saudi Arabia', lat: 24.7136, lon: 46.6753 },
+            cairo: { name: 'Cairo, Egypt', lat: 30.0444, lon: 31.2357 },
+            istanbul: { name: 'Istanbul, Türkiye', lat: 41.0082, lon: 28.9784 },
+            karachi: { name: 'Karachi, Pakistan', lat: 24.8607, lon: 67.0011 },
+            london: { name: 'London, UK', lat: 51.5072, lon: -0.1276 }
+        };
+
+        let qiblaState = {
+            lat: 28.3838,
+            lon: 36.5550,
+            label: 'Tabuk, Saudi Arabia',
+            heading: null
+        };
+
+        // DOM Elements
+        const audioEl = document.getElementById('quran-audio');
+        const ayahsContainer = document.getElementById('ayahs-container');
+        const surahListEl = document.getElementById('surah-list');
+        const bookmarksListEl = document.getElementById('bookmarks-list');
+        const loadingState = document.getElementById('loading-state');
+        const errorState = document.getElementById('error-state');
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', async () => {
+            applyTheme();
+            syncControlsWithState();
+            switchPage(state.activePage, false);
+            initHadithPage();
+            setupEventListeners();
+            updateBookmarkCount();
+            await fetchSurahList();
+            
+            // Load last visited Surah or Surah 1
+            const savedSurah = parseInt(localStorage.getItem('albayan_last_surah')) || 1;
+            await loadSurah(savedSurah);
+        });
+
+        function switchPage(page, scrollTop = true) {
+            state.activePage = page === 'hadith' ? 'hadith' : 'quran';
+            localStorage.setItem('albayan_active_page', state.activePage);
+
+            const quranSidebar = document.getElementById('surah-sidebar');
+            const quranMain = document.querySelector('main');
+            const hadithPage = document.getElementById('hadith-page');
+            const audioBar = document.getElementById('audio-player-bar');
+            const mobileMenuBtn = document.getElementById('mobile-sidebar-btn');
+
+            const navQuran = document.getElementById('nav-quran-btn');
+            const navHadith = document.getElementById('nav-hadith-btn');
+            const mobileNavQuran = document.getElementById('mobile-nav-quran-btn');
+            const mobileNavHadith = document.getElementById('mobile-nav-hadith-btn');
+
+            const activeDesktopClass = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-xs transition cursor-pointer';
+            const inactiveDesktopClass = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+            const activeMobileClass = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer';
+            const inactiveMobileClass = 'px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+
+            if (state.activePage === 'hadith') {
+                pauseAudio();
+                quranSidebar.classList.add('hidden');
+                quranMain.classList.add('hidden');
+                hadithPage.classList.remove('hidden');
+                audioBar.classList.add('hidden');
+                mobileMenuBtn.classList.add('hidden');
+
+                if (navQuran) navQuran.className = inactiveDesktopClass;
+                if (navHadith) navHadith.className = activeDesktopClass;
+                if (mobileNavQuran) mobileNavQuran.className = inactiveMobileClass;
+                if (mobileNavHadith) mobileNavHadith.className = activeMobileClass;
+            } else {
+                quranSidebar.classList.remove('hidden');
+                quranMain.classList.remove('hidden');
+                hadithPage.classList.add('hidden');
+                audioBar.classList.remove('hidden');
+                mobileMenuBtn.classList.remove('hidden');
+
+                if (navQuran) navQuran.className = activeDesktopClass;
+                if (navHadith) navHadith.className = inactiveDesktopClass;
+                if (mobileNavQuran) mobileNavQuran.className = activeMobileClass;
+                if (mobileNavHadith) mobileNavHadith.className = inactiveMobileClass;
+            }
+
+            if (scrollTop) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function initHadithPage() {
+            renderHadithOfTheDay();
+            renderHadithBookGrids();
+            renderHadithTopics();
+            loadHadithBook(state.hadithBookId, 0);
+        }
+
+        function renderHadithOfTheDay() {
+            const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+            const item = CURATED_HADITHS[dayOfYear % CURATED_HADITHS.length];
+
+            document.getElementById('hotd-ref').textContent = `${item.reference} • ${item.urduBookName}`;
+            document.getElementById('hotd-arabic').textContent = item.arabic;
+            document.getElementById('hotd-narrator').textContent = item.narrator;
+            document.getElementById('hotd-english').textContent = `"${item.english}"`;
+            document.getElementById('hotd-urdu').textContent = item.urdu;
+
+            document.getElementById('hotd-read-btn').onclick = () => {
+                state.hadithTopic = null;
+                state.hadithSearchQuery = '';
+                document.getElementById('hadith-search-input').value = '';
+                document.getElementById('hadith-clear-search-btn').classList.add('hidden');
+                loadHadithBook(item.bookId, 0);
+                document.getElementById('hadith-reader-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+
+            document.getElementById('hotd-copy-btn').onclick = () => {
+                copyTextToClipboard(`${item.arabic}\n\n${item.narrator} "${item.english}"\n\n${item.urdu}\n\n— ${item.reference}`, 'Hadith of the Day copied');
+            };
+        }
+
+        function renderHadithBookGrids() {
+            const featuredEl = document.getElementById('hadith-featured-books');
+            const allEl = document.getElementById('hadith-all-books');
+
+            const cardHtml = (book) => {
+                const isSelected = state.hadithBookId === book.id && !state.hadithTopic && !state.hadithSearchQuery;
+                return `
+                    <button type="button" onclick="selectHadithBook('${book.id}')" class="text-left p-4 sm:p-5 rounded-2xl border transition cursor-pointer flex flex-col justify-between gap-3 ${
+                        isSelected
+                        ? 'bg-emerald-50/80 dark:bg-emerald-950/50 border-emerald-500 shadow-xs'
+                        : 'bg-white dark:bg-slate-900 border-stone-200/80 dark:border-slate-800 hover:border-emerald-400'
+                    }">
+                        <div class="space-y-1">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <span class="font-bold text-sm text-slate-900 dark:text-white">${book.name}</span>
+                                <span class="font-urdu text-base text-emerald-700 dark:text-emerald-400 shrink-0">${book.urduName}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">${book.description}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stone-100 dark:border-slate-800 text-[11px]">
+                            <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">Urdu</span>
+                            <span class="px-2 py-0.5 rounded-md bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">English</span>
+                            <span class="ml-auto font-semibold text-emerald-700 dark:text-emerald-400">${book.countLabel}</span>
+                        </div>
+                    </button>
+                `;
+            };
+
+            featuredEl.innerHTML = HADITH_BOOKS.filter(b => b.featured).map(cardHtml).join('');
+            allEl.innerHTML = HADITH_BOOKS.map(cardHtml).join('');
+        }
+
+        function renderHadithTopics() {
+            const topicsEl = document.getElementById('hadith-topics-container');
+            topicsEl.innerHTML = HADITH_TOPICS.map(t => {
+                const active = state.hadithTopic === t.id;
+                return `
+                    <button type="button" onclick="selectHadithTopic('${t.id}')" class="px-3.5 py-2 rounded-2xl text-xs font-semibold border transition cursor-pointer flex items-center gap-2 ${
+                        active
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-stone-200/80 dark:border-slate-800 hover:border-emerald-400'
+                    }">
+                        <span>${t.en}</span>
+                        <span class="font-urdu text-sm ${active ? 'text-emerald-100' : 'text-emerald-700 dark:text-emerald-400'}">${t.ur}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.selectHadithBook = (bookId) => {
+            state.hadithTopic = null;
+            state.hadithSearchQuery = '';
+            document.getElementById('hadith-search-input').value = '';
+            document.getElementById('hadith-clear-search-btn').classList.add('hidden');
+            loadHadithBook(bookId, 0);
+            renderHadithBookGrids();
+            renderHadithTopics();
+            document.getElementById('hadith-reader-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        window.selectHadithTopic = (topicId) => {
+            state.hadithSearchQuery = '';
+            document.getElementById('hadith-search-input').value = '';
+            document.getElementById('hadith-clear-search-btn').classList.add('hidden');
+            state.hadithTopic = state.hadithTopic === topicId ? null : topicId;
+            renderHadithBookGrids();
+            renderHadithTopics();
+
+            if (!state.hadithTopic) {
+                loadHadithBook(state.hadithBookId, state.hadithChapterIndex);
+                return;
+            }
+
+            const topicObj = HADITH_TOPICS.find(t => t.id === state.hadithTopic);
+            const matching = CURATED_HADITHS.filter(h => h.topics.includes(state.hadithTopic));
+            const fallbackList = matching.length ? matching : CURATED_HADITHS.slice(0, 3);
+
+            document.getElementById('hadith-reader-badge').textContent = 'Read by Topic';
+            document.getElementById('hadith-reader-title').textContent = `${topicObj.en} • ${topicObj.ur}`;
+            document.getElementById('hadith-reader-subtitle').textContent = `Showing ${fallbackList.length} hadith(s) related to ${topicObj.en}`;
+            document.getElementById('hadith-chapter-select').classList.add('hidden');
+            document.getElementById('hadith-prev-chapter-btn').classList.add('hidden');
+            document.getElementById('hadith-next-chapter-btn').classList.add('hidden');
+
+            renderHadithItems(fallbackList);
+            document.getElementById('hadith-reader-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        async function fetchHadithEditionSafe(slug) {
+            if (hadithBookCache[slug]) return hadithBookCache[slug];
+            const res = await fetch(`${HADITH_API_BASE}/${slug}.json`);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const json = await res.json();
+            hadithBookCache[slug] = json;
+            return json;
+        }
+
+        async function loadHadithBook(bookId, chapterIdx = 0) {
+            const book = HADITH_BOOKS.find(b => b.id === bookId) || HADITH_BOOKS[0];
+            state.hadithBookId = book.id;
+            state.hadithChapterIndex = chapterIdx;
+            localStorage.setItem('albayan_hadith_book', book.id);
+
+            document.getElementById('hadith-chapter-select').classList.remove('hidden');
+            document.getElementById('hadith-prev-chapter-btn').classList.remove('hidden');
+            document.getElementById('hadith-next-chapter-btn').classList.remove('hidden');
+            document.getElementById('hadith-reader-badge').textContent = 'Hadith Collection';
+            document.getElementById('hadith-reader-title').textContent = `${book.name} • ${book.urduName}`;
+
+            const itemsEl = document.getElementById('hadith-items-list');
+            itemsEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Loading ${book.name} chapters &amp; translations...</div>`;
+
+            try {
+                const [engData, urdData, araData] = await Promise.all([
+                    fetchHadithEditionSafe(book.slug),
+                    fetchHadithEditionSafe(book.urduSlug).catch(() => null),
+                    fetchHadithEditionSafe(book.arabicSlug).catch(() => null)
+                ]);
+
+                const sectionsMap = engData.metadata?.sections || {};
+                const sectionKeys = Object.keys(sectionsMap).filter(k => String(sectionsMap[k]).trim() !== '');
+                const chapterSelect = document.getElementById('hadith-chapter-select');
+
+                if (sectionKeys.length > 0) {
+                    const safeIdx = Math.max(0, Math.min(sectionKeys.length - 1, chapterIdx));
+                    state.hadithChapterIndex = safeIdx;
+                    chapterSelect.innerHTML = sectionKeys.map((key, i) =>
+                        `<option value="${i}" ${i === safeIdx ? 'selected' : ''}>${i + 1}. ${sectionsMap[key]}</option>`
+                    ).join('');
+
+                    const activeSecKey = sectionKeys[safeIdx];
+                    const urdByNum = new Map((urdData?.hadiths || []).map(h => [String(h.hadithnumber), h.text]));
+                    const araByNum = new Map((araData?.hadiths || []).map(h => [String(h.hadithnumber), h.text]));
+
+                    const chapterHadiths = (engData.hadiths || [])
+                        .filter(h => String(h.reference?.book) === String(activeSecKey))
+                        .slice(0, 15)
+                        .map(h => ({
+                            bookName: book.name,
+                            urduBookName: book.urduName,
+                            reference: `${book.name} ${h.hadithnumber}`,
+                            chapter: sectionsMap[activeSecKey],
+                            narrator: h.grades?.[0]?.grade ? `Grade: ${h.grades[0].grade}` : '',
+                            arabic: araByNum.get(String(h.hadithnumber)) || '',
+                            english: h.text || '',
+                            urdu: urdByNum.get(String(h.hadithnumber)) || 'اردو ترجمہ اس باب کے لیے دستیاب نہیں ہے۔'
+                        }));
+
+                    document.getElementById('hadith-reader-subtitle').textContent = `Chapter ${safeIdx + 1} of ${sectionKeys.length}: ${sectionsMap[activeSecKey]}`;
+                    document.getElementById('hadith-prev-chapter-btn').disabled = safeIdx <= 0;
+                    document.getElementById('hadith-next-chapter-btn').disabled = safeIdx >= sectionKeys.length - 1;
+                    renderHadithItems(chapterHadiths);
+                    return;
+                }
+            } catch (err) {
+                console.warn('Falling back to curated hadiths for book:', book.id, err);
+            }
+
+            // Fallback to curated hadiths if external JSON is unavailable
+            chapterSelect.innerHTML = `<option value="0">Selected Passages</option>`;
+            const fallback = CURATED_HADITHS.filter(h => h.bookId === book.id);
+            const list = fallback.length ? fallback : CURATED_HADITHS.slice(0, 3);
+            document.getElementById('hadith-reader-subtitle').textContent = `${book.description} (${book.countLabel})`;
+            renderHadithItems(list);
+        }
+
+        function normalizeSearchText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFKD')
+                .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function parseHadithReferenceQuery(rawQuery) {
+            const cleaned = rawQuery.trim().toLowerCase();
+            // Matches e.g. "bukhari 6011", "sahih bukhari #6011", "muslim: 223", "tirmidhi 1956"
+            const match = cleaned.match(/^(?:sahih\s+|sunan\s+|muwatta\s+)?([a-z\s-]+?)[\s:#-]+(\d+)$/i);
+            if (!match) return null;
+            const bookPart = match[1].trim();
+            const numPart = match[2].trim();
+            const matchedBook = HADITH_BOOKS.find(b =>
+                b.id.toLowerCase().includes(bookPart) ||
+                b.name.toLowerCase().includes(bookPart)
+            );
+            return {
+                bookId: matchedBook ? matchedBook.id : null,
+                number: numPart
+            };
+        }
+
+        async function runHadithSearch(query) {
+            const rawQuery = String(query || '').trim();
+            const q = normalizeSearchText(rawQuery);
+            const clearBtn = document.getElementById('hadith-clear-search-btn');
+            const listEl = document.getElementById('hadith-items-list');
+
+            if (!q) {
+                state.hadithSearchQuery = '';
+                clearBtn.classList.add('hidden');
+                loadHadithBook(state.hadithBookId, state.hadithChapterIndex);
+                return;
+            }
+
+            state.hadithSearchQuery = q;
+            state.hadithTopic = null;
+            clearBtn.classList.remove('hidden');
+            renderHadithTopics();
+
+            document.getElementById('hadith-chapter-select').classList.add('hidden');
+            document.getElementById('hadith-prev-chapter-btn').classList.add('hidden');
+            document.getElementById('hadith-next-chapter-btn').classList.add('hidden');
+            document.getElementById('hadith-reader-badge').textContent = 'Searching Hadith';
+            document.getElementById('hadith-reader-title').textContent = `Searching for "${rawQuery}"...`;
+            document.getElementById('hadith-reader-subtitle').textContent = 'Checking curated entries and Hadith book collections...';
+            listEl.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">Searching Hadith collections for "${rawQuery}"...</div>`;
+
+            const parsedRef = parseHadithReferenceQuery(rawQuery);
+            const seenKeys = new Set();
+            const results = [];
+
+            const addUniqueHadith = (item) => {
+                const key = `${item.bookName}|${item.reference}|${item.english.slice(0, 40)}`;
+                if (seenKeys.has(key)) return;
+                seenKeys.add(key);
+                results.push(item);
+            };
+
+            // 1. Search curated Hadiths first (fast & always available)
+            for (const h of CURATED_HADITHS) {
+                const refMatch = parsedRef
+                    ? ((!parsedRef.bookId || h.bookId === parsedRef.bookId) &&
+                       new RegExp(`\\b${parsedRef.number}\\b`).test(h.reference))
+                    : false;
+
+                const textMatch =
+                    normalizeSearchText(h.reference).includes(q) ||
+                    normalizeSearchText(h.bookName).includes(q) ||
+                    normalizeSearchText(h.urduBookName).includes(q) ||
+                    normalizeSearchText(h.chapter).includes(q) ||
+                    normalizeSearchText(h.narrator).includes(q) ||
+                    normalizeSearchText(h.english).includes(q) ||
+                    normalizeSearchText(h.urdu).includes(q) ||
+                    normalizeSearchText(h.arabic).includes(q);
+
+                if (refMatch || textMatch) {
+                    addUniqueHadith(h);
+                }
+            }
+
+            // 2. Search across loaded / available Hadith book editions
+            const booksToSearch = parsedRef && parsedRef.bookId
+                ? HADITH_BOOKS.filter(b => b.id === parsedRef.bookId)
+                : [
+                    ...HADITH_BOOKS.filter(b => b.id === state.hadithBookId),
+                    ...HADITH_BOOKS.filter(b => b.id !== state.hadithBookId)
+                ];
+
+            for (const book of booksToSearch) {
+                if (results.length >= 40) break;
+                try {
+                    const engData = await fetchHadithEditionSafe(book.slug);
+                    const sectionsMap = engData.metadata?.sections || {};
+                    const hadithsArr = engData.hadiths || [];
+
+                    // If an exact reference number like "Bukhari 6011" was entered, check direct hadithnumber first
+                    let candidateHadiths = hadithsArr;
+                    if (parsedRef && parsedRef.number) {
+                        const exactNumMatches = hadithsArr.filter(
+                            h => String(h.hadithnumber) === String(parsedRef.number)
+                        );
+                        if (exactNumMatches.length > 0) {
+                            candidateHadiths = exactNumMatches;
+                        }
+                    }
+
+                    const bookMatches = [];
+                    for (const h of candidateHadiths) {
+                        const numStr = String(h.hadithnumber || '');
+                        const secKey = String(h.reference?.book || '');
+                        const chapterTitle = sectionsMap[secKey] || book.name;
+                        const engText = h.text || '';
+                        const refLabel = `${book.name} ${numStr}`.trim();
+
+                        const isExactRef = parsedRef && parsedRef.number && numStr === parsedRef.number;
+                        const isMatch =
+                            isExactRef ||
+                            normalizeSearchText(refLabel).includes(q) ||
+                            normalizeSearchText(book.name).includes(q) ||
+                            normalizeSearchText(book.urduName).includes(q) ||
+                            normalizeSearchText(chapterTitle).includes(q) ||
+                            normalizeSearchText(engText).includes(q);
+
+                        if (isMatch) {
+                            bookMatches.push({
+                                hadithnumber: numStr,
+                                chapterTitle,
+                                engText,
+                                grade: h.grades?.[0]?.grade ? `Grade: ${h.grades[0].grade}` : ''
+                            });
+                            if (bookMatches.length >= 25) break;
+                        }
+                    }
+
+                    if (bookMatches.length > 0) {
+                        const [urdData, araData] = await Promise.all([
+                            fetchHadithEditionSafe(book.urduSlug).catch(() => null),
+                            fetchHadithEditionSafe(book.arabicSlug).catch(() => null)
+                        ]);
+                        const urdByNum = new Map((urdData?.hadiths || []).map(x => [String(x.hadithnumber), x.text]));
+                        const araByNum = new Map((araData?.hadiths || []).map(x => [String(x.hadithnumber), x.text]));
+
+                        for (const m of bookMatches) {
+                            addUniqueHadith({
+                                bookId: book.id,
+                                bookName: book.name,
+                                urduBookName: book.urduName,
+                                reference: `${book.name} ${m.hadithnumber}`,
+                                chapter: m.chapterTitle,
+                                narrator: m.grade,
+                                arabic: araByNum.get(m.hadithnumber) || '',
+                                english: m.engText,
+                                urdu: urdByNum.get(m.hadithnumber) || 'اردو ترجمہ اس حدیث کے لیے دستیاب نہیں ہے۔'
+                            });
+                            if (results.length >= 40) break;
+                        }
+                    }
+                } catch (err) {
+                    console.warn(`Hadith search skipped ${book.name}:`, err);
+                }
+            }
+
+            document.getElementById('hadith-reader-badge').textContent = 'Search Results';
+            document.getElementById('hadith-reader-title').textContent = `Results for "${rawQuery}"`;
+            document.getElementById('hadith-reader-subtitle').textContent = results.length
+                ? `Found ${results.length}${results.length >= 40 ? '+' : ''} matching hadith(s) across collections`
+                : 'No matching hadith found. Try another word, topic, or reference like "Bukhari 1" or "patience".';
+
+            renderHadithItems(results);
+        }
+
+        function renderHadithItems(items) {
+            const listEl = document.getElementById('hadith-items-list');
+            if (!items || !items.length) {
+                listEl.innerHTML = `
+                    <div class="py-10 text-center space-y-2">
+                        <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">No Hadiths to display</p>
+                        <p class="text-xs text-slate-400">Try another chapter, topic, or search query.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = items.map((h, idx) => `
+                <article class="p-5 sm:p-6 rounded-2xl bg-stone-50/70 dark:bg-slate-800/40 border border-stone-200/80 dark:border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200/70 dark:border-slate-700/70">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/60">
+                                ${h.reference}
+                            </span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">${h.chapter || h.bookName}</span>
+                        </div>
+                        <button type="button" onclick="copyHadithItem(${idx})" class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-slate-500 hover:text-emerald-600 transition cursor-pointer" title="Copy Hadith">
+                            <i class="fa-regular fa-copy text-xs"></i>
+                        </button>
+                    </div>
+
+                    ${h.arabic ? `
+                        <div dir="rtl" lang="ar" class="arabic-text font-arabic text-right text-slate-900 dark:text-white" style="font-size: ${Math.max(24, state.arabicSize - 4)}px;">
+                            ${h.arabic}
+                        </div>
+                    ` : ''}
+
+                    <div class="${state.layout === 'parallel' ? 'grid grid-cols-1 lg:grid-cols-2 gap-4' : 'space-y-3'} pt-2">
+                        <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200/60 dark:border-slate-800">
+                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1">English</span>
+                            ${h.narrator ? `<p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">${h.narrator}</p>` : ''}
+                            <p dir="ltr" lang="en" class="text-slate-700 dark:text-slate-200 leading-relaxed" style="font-size: ${state.englishSize}px;">
+                                ${h.english}
+                            </p>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-amber-50/40 dark:bg-slate-900 border border-amber-200/60 dark:border-slate-800">
+                            <div class="flex justify-end mb-1">
+                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">اردو • ${h.urduBookName || 'ترجمہ'}</span>
+                            </div>
+                            <p dir="rtl" lang="ur" class="urdu-text font-urdu text-right text-slate-800 dark:text-slate-100" style="font-size: ${state.urduSize}px;">
+                                ${h.urdu}
+                            </p>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+
+            window._renderedHadithItems = items;
+        }
+
+        window.copyHadithItem = (idx) => {
+            const h = (window._renderedHadithItems || [])[idx];
+            if (!h) return;
+            const text = `${h.arabic ? h.arabic + '\n\n' : ''}${h.narrator ? h.narrator + ' ' : ''}${h.english}\n\n${h.urdu}\n\n— ${h.reference}`;
+            copyTextToClipboard(text, `Copied ${h.reference}`);
+        };
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg || 'Copied to clipboard');
+            } catch (err) {
+                console.error('Copy failed:', err);
+                showToast('Unable to copy text', true);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        // Theme Management
+        function applyTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (state.darkMode) {
+                html.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-amber-400 text-sm';
+            } else {
+                html.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-moon text-sm';
+            }
+            localStorage.setItem('albayan_theme', state.darkMode ? 'dark' : 'light');
+        }
+
+        // Sync UI inputs with saved settings
+        function syncControlsWithState() {
+            document.getElementById('reciter-select').value = state.reciter;
+            document.getElementById('mobile-reciter-select').value = state.reciter;
+            document.getElementById('player-reciter').textContent = RECITER_NAMES[state.reciter] || state.reciter;
+
+            document.getElementById('arabic-size-slider').value = state.arabicSize;
+            document.getElementById('arabic-size-label').textContent = `${state.arabicSize}px`;
+
+            document.getElementById('english-size-slider').value = state.englishSize;
+            document.getElementById('english-size-label').textContent = `${state.englishSize}px`;
+
+            document.getElementById('urdu-size-slider').value = state.urduSize;
+            document.getElementById('urdu-size-label').textContent = `${state.urduSize}px`;
+
+            document.getElementById('translit-size-slider').value = state.translitSize;
+            document.getElementById('translit-size-label').textContent = `${state.translitSize}px`;
+
+            document.getElementById('toggle-transliteration').checked = state.showTransliteration;
+            document.getElementById('toggle-english').checked = state.showEnglish;
+            document.getElementById('toggle-urdu').checked = state.showUrdu;
+
+            updateLayoutButtons();
+        }
+
+        function updateLayoutButtons() {
+            const parallelBtn = document.getElementById('layout-parallel-btn');
+            const stackedBtn = document.getElementById('layout-stacked-btn');
+            if (state.layout === 'parallel') {
+                parallelBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition cursor-pointer';
+                stackedBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition cursor-pointer';
+            } else {
+                stackedBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white transition cursor-pointer';
+                parallelBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-stone-200 dark:hover:bg-slate-700 transition cursor-pointer';
+            }
+        }
+
+        // Fetch List of all 114 Surahs
+        async function fetchSurahList() {
+            try {
+                const res = await fetch(`${API_BASE}/surah`);
+                const json = await res.json();
+                if (json.code === 200) {
+                    state.surahs = json.data;
+                    renderSurahList(state.surahs);
+                }
+            } catch (err) {
+                console.error('Failed to load Surah list:', err);
+                surahListEl.innerHTML = `<p class="text-xs text-red-500 p-4 text-center">Failed to load Surah directory.</p>`;
+            }
+        }
+
+        // Render Sidebar Surah List
+        function renderSurahList(surahs) {
+            if (!surahs.length) {
+                surahListEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">No matching Surahs found.</p>`;
+                return;
+            }
+
+            surahListEl.innerHTML = surahs.map(s => {
+                const isActive = s.number === state.currentSurahNumber;
+                return `
+                    <button onclick="selectSurah(${s.number})" class="w-full flex items-center justify-between p-2.5 rounded-xl text-left transition cursor-pointer ${
+                        isActive 
+                        ? 'bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/80 text-emerald-900 dark:text-emerald-200' 
+                        : 'hover:bg-stone-100 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300 border border-transparent'
+                    }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                isActive ? 'bg-emerald-600 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                            }">
+                                ${s.number}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold truncate">${s.englishName}</p>
+                                <p class="text-[11px] text-slate-400 truncate">${s.englishNameTranslation} • ${s.numberOfAyahs} Ayahs</p>
+                            </div>
+                        </div>
+                        <span class="font-arabic text-base text-emerald-700 dark:text-emerald-400 shrink-0 ml-2">${s.name.replace('سُورَةُ ', '')}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // Select Surah & Close Mobile Drawer
+        window.selectSurah = async (surahNumber) => {
+            closeMobileSidebar();
+            await loadSurah(surahNumber);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // Load Surah with Parallel Arabic, English, and Urdu Editions
+        async function loadSurah(surahNumber) {
+            stopAudio();
+            state.currentSurahNumber = surahNumber;
+            state.activeAyahIndex = 0;
+            localStorage.setItem('albayan_last_surah', surahNumber);
+
+            // Highlight active surah in sidebar
+            renderSurahList(state.surahs);
+
+            // UI Loading State
+            ayahsContainer.innerHTML = '';
+            loadingState.classList.remove('hidden');
+            errorState.classList.add('hidden');
+            document.getElementById('surah-footer-nav').classList.add('hidden');
+
+            try {
+                // Fetch 4 editions simultaneously: Arabic Uthmani, Sahih International (EN), Fateh Muhammad Jalandhry (UR), Roman Transliteration
+                const response = await fetch(`${API_BASE}/surah/${surahNumber}/editions/quran-uthmani,en.sahih,ur.jalandhry,en.transliteration`);
+                const data = await response.json();
+
+                if (data.code !== 200 || !data.data || data.data.length < 4) {
+                    throw new Error('Incomplete translation or transliteration data received from server.');
+                }
+
+                const arabicEdition = data.data[0];
+                const englishEdition = data.data[1];
+                const urduEdition = data.data[2];
+                const translitEdition = data.data[3];
+
+                state.currentSurahMeta = {
+                    number: arabicEdition.number,
+                    name: arabicEdition.name,
+                    englishName: arabicEdition.englishName,
+                    englishNameTranslation: arabicEdition.englishNameTranslation,
+                    revelationType: arabicEdition.revelationType,
+                    numberOfAyahs: arabicEdition.numberOfAyahs
+                };
+
+                // Merge verses into unified objects
+                const stripDiacriticsForMatch = (str) =>
+                    String(str || '')
+                        .normalize('NFKD')
+                        .replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g, '')
+                        .replace(/[إأآاٱ]/g, 'ا')
+                        .replace(/ى/g, 'ي')
+                        .replace(/ة/g, 'ه')
+                        .replace(/\s+/g, ' ')
+                        .trim();
+
+                const bismillahNorm = stripDiacriticsForMatch('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ');
+
+                let rawAyahs = arabicEdition.ayahs.map((ayah, idx) => ({
+                    numberInSurah: ayah.numberInSurah,
+                    globalNumber: ayah.number,
+                    juz: ayah.juz,
+                    arabic: ayah.text,
+                    transliteration: translitEdition.ayahs[idx]?.text || '',
+                    english: englishEdition.ayahs[idx]?.text || '',
+                    urdu: urduEdition.ayahs[idx]?.text || ''
+                }));
+
+                // Some editions list Bismillah as ayah 1 in Surah 1 (Al-Fatihah)
+                if (surahNumber === 1 && rawAyahs.length > 1) {
+                    const firstNorm = stripDiacriticsForMatch(rawAyahs[0].arabic);
+                    if (firstNorm === bismillahNorm || firstNorm.startsWith(bismillahNorm)) {
+                        rawAyahs = rawAyahs.slice(1).map((item, i) => ({
+                            ...item,
+                            numberInSurah: i + 1
+                        }));
+                    }
+                }
+
+                // Merge verses into unified objects
+                state.currentSurahData = rawAyahs.map((ayah) => {
+                    let arabicText = ayah.arabic;
+                    let translitText = ayah.transliteration;
+                    let englishText = ayah.english;
+                    let urduText = ayah.urdu;
+
+                    // Strip leading Bismillah on Ayah 1 across Surahs (except At-Tawbah 9) so it only appears in the Surah header
+                    if (surahNumber !== 9 && ayah.numberInSurah === 1) {
+                        const normalizedArabic = stripDiacriticsForMatch(arabicText);
+
+                        if (normalizedArabic.startsWith(bismillahNorm)) {
+                            // Remove leading Bismillah words/diacritics from the start of verse 1
+                            arabicText = arabicText
+                                .replace(/^\s*(?:بِسْمِ|بسم)\s+(?:ٱللَّهِ|اللَّهِ|اللّه|الله)\s+(?:ٱلرَّحْمَٰنِ|الرحمن|ٱلرَّحْمَٰن|الرحمٰن)\s+(?:ٱلرَّحِيمِ|الرحيم)\s*/u, '')
+                                .trim();
+
+                            // Fallback character-by-character prefix strip if diacritic variants still match
+                            if (stripDiacriticsForMatch(arabicText).startsWith(bismillahNorm)) {
+                                let removedNormChars = 0;
+                                let cutIndex = 0;
+                                while (cutIndex < arabicText.length && removedNormChars < bismillahNorm.length) {
+                                    const ch = arabicText[cutIndex];
+                                    const normCh = stripDiacriticsForMatch(ch);
+                                    if (normCh.length > 0) {
+                                        removedNormChars += normCh.length;
+                                    }
+                                    cutIndex++;
+                                }
+                                arabicText = arabicText.slice(cutIndex).replace(/^[\s\u064B-\u065F\u0670\u0640\u06D6-\u06ED]+/u, '').trim();
+                            }
+                        }
+
+                        // Strip leading Roman transliteration of Bismillah
+                        translitText = translitText
+                            .replace(/^\s*bismilla+h(?:i|ir)?\s+ar-?rahma+n(?:i|ir)?\s+ar-?rahi+m(?:i)?[\s,:-]*/i, '')
+                            .trim();
+
+                        // Strip leading English translation of Bismillah if present in verse 1
+                        englishText = englishText
+                            .replace(/^\s*in the name of allah,?\s+the entirely merciful,?\s+the especially merciful[\s,:-]*/i, '')
+                            .trim();
+
+                        // Strip leading Urdu translation of Bismillah if present in verse 1
+                        urduText = urduText
+                            .replace(/^\s*(?:شروع\s+اللہ\s+کے\s+نام\s+سے\s+جو\s+بڑا\s+مہربان\s+نہایت\s+رحم\s+والا\s+ہے|اللہ\s+کے\s+نام\s+سے\s+شروع\s+جو\s+بڑا\s+مہربان\s+نہایت\s+رحم\s+والا\s+ہے)[\s۔،:-]*/u, '')
+                            .trim();
+                    }
+
+                    return {
+                        numberInSurah: ayah.numberInSurah,
+                        globalNumber: ayah.globalNumber,
+                        juz: ayah.juz,
+                        arabic: arabicText,
+                        transliteration: translitText,
+                        english: englishText,
+                        urdu: urduText
+                    };
+                });
+
+                updateSurahBanner();
+                renderAyahs();
+                prepareAudioForAyah(0, false);
+
+                loadingState.classList.add('hidden');
+                document.getElementById('surah-footer-nav').classList.remove('hidden');
+                document.getElementById('prev-surah-btn').disabled = surahNumber <= 1;
+                document.getElementById('next-surah-btn').disabled = surahNumber >= 114;
+
+            } catch (err) {
+                console.error(err);
+                loadingState.classList.add('hidden');
+                errorState.classList.remove('hidden');
+                document.getElementById('error-message').textContent = err.message || 'Network error while fetching Quran text.';
+            }
+        }
+
+        // Update Top Hero Banner
+        function updateSurahBanner() {
+            const meta = state.currentSurahMeta;
+            document.getElementById('banner-revelation').textContent = meta.revelationType;
+            document.getElementById('banner-ayah-count').textContent = `${state.currentSurahData ? state.currentSurahData.length : meta.numberOfAyahs} Verses`;
+            document.getElementById('banner-english-name').textContent = `${meta.number}. ${meta.englishName}`;
+            document.getElementById('banner-meaning').textContent = meta.englishNameTranslation;
+            document.getElementById('banner-arabic-name').textContent = meta.name;
+
+            const bismillahHeader = document.getElementById('bismillah-header');
+            if (meta.number !== 9) {
+                bismillahHeader.classList.remove('hidden');
+            } else {
+                bismillahHeader.classList.add('hidden');
+            }
+        }
+
+        // Render Ayahs with Parallel English & Urdu Translations
+        function renderAyahs() {
+            if (!state.currentSurahData) return;
+
+            const isParallel = state.layout === 'parallel' && state.showEnglish && state.showUrdu;
+            const gridClass = isParallel ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6' : 'space-y-4';
+
+            ayahsContainer.innerHTML = state.currentSurahData.map((ayah, index) => {
+                const isBookmarked = state.bookmarks.some(b => b.surah === state.currentSurahNumber && b.ayah === ayah.numberInSurah);
+                const isActive = index === state.activeAyahIndex && state.isPlaying;
+
+                return `
+                    <article id="ayah-card-${index}" class="group bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border transition-all duration-300 ${
+                        isActive 
+                        ? 'border-emerald-500 ayah-active bg-emerald-50/30 dark:bg-emerald-950/20' 
+                        : 'border-stone-200/80 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-slate-700 shadow-xs'
+                    }">
+                        <!-- Ayah Action Header -->
+                        <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-stone-100 dark:border-slate-800/80">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold text-xs border border-emerald-200/60 dark:border-emerald-800/60">
+                                    ${state.currentSurahNumber}:${ayah.numberInSurah}
+                                </span>
+                                <span class="text-[11px] font-medium text-slate-400">Juz ${ayah.juz}</span>
+                            </div>
+
+                            <!-- Verse Actions: Play, Bookmark, Copy -->
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="playSpecificAyah(${index})" class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                                    isActive 
+                                    ? 'bg-emerald-600 text-white shadow-xs' 
+                                    : 'bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-600 hover:text-white'
+                                }" title="Recite this Ayah">
+                                    <i class="fa-solid ${isActive ? 'fa-volume-high animate-pulse' : 'fa-play'} text-[11px]"></i>
+                                    <span class="hidden sm:inline">${isActive ? 'Reciting' : 'Recite'}</span>
+                                </button>
+
+                                <button onclick="toggleBookmark(${ayah.numberInSurah})" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition cursor-pointer ${
+                                    isBookmarked ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'
+                                }" title="${isBookmarked ? 'Remove Bookmark' : 'Bookmark Ayah'}">
+                                    <i class="fa-${isBookmarked ? 'solid' : 'regular'} fa-bookmark text-xs"></i>
+                                </button>
+
+                                <button onclick="copyAyahText(${index})" class="p-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-emerald-600 transition cursor-pointer" title="Copy Arabic & Translations">
+                                    <i class="fa-regular fa-copy text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Arabic Uthmani Script -->
+                        <div dir="rtl" lang="ar" class="arabic-text font-arabic text-right text-slate-900 dark:text-white mb-4 select-text" style="font-size: ${state.arabicSize}px;">
+                            ${ayah.arabic}
+                            <span class="inline-flex items-center justify-center w-8 h-8 mx-1.5 text-sm font-sans font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-600/40 rounded-full align-middle">
+                                ${toArabicDigits(ayah.numberInSurah)}
+                            </span>
+                        </div>
+
+                        <!-- Roman Transliteration (Arabic in English/Roman Alphabet) -->
+                        ${state.showTransliteration && ayah.transliteration ? `
+                            <div dir="ltr" class="mb-5 px-3.5 py-2.5 rounded-2xl bg-teal-50/60 dark:bg-teal-950/25 border border-teal-200/60 dark:border-teal-800/50">
+                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mb-1">Roman Transliteration</span>
+                                <p class="italic text-teal-900 dark:text-teal-200 leading-relaxed font-medium" style="font-size: ${state.translitSize}px;">
+                                    ${ayah.transliteration}
+                                </p>
+                            </div>
+                        ` : ''}
+
+                        <!-- Parallel English & Urdu Translations Container -->
+                        ${(state.showEnglish || state.showUrdu) ? `
+                            <div class="${gridClass} pt-4 border-t border-stone-100 dark:border-slate-800/80">
+                                
+                                <!-- English Translation -->
+                                ${state.showEnglish ? `
+                                    <div class="p-3.5 rounded-2xl bg-stone-50/80 dark:bg-slate-800/40 border border-stone-200/50 dark:border-slate-800/80 flex flex-col justify-between">
+                                        <div>
+                                            <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1.5">English • Sahih International</span>
+                                            <p dir="ltr" lang="en" class="text-slate-700 dark:text-slate-200 leading-relaxed font-normal" style="font-size: ${state.englishSize}px;">
+                                                ${ayah.english}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ` : ''}
+
+                                <!-- Urdu Translation -->
+                                ${state.showUrdu ? `
+                                    <div class="p-3.5 rounded-2xl bg-amber-50/40 dark:bg-slate-800/40 border border-amber-200/50 dark:border-slate-800/80 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex justify-end mb-1">
+                                                <span class="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">اردو • فتح محمد جالندھری</span>
+                                            </div>
+                                            <p dir="rtl" lang="ur" class="urdu-text font-urdu text-right text-slate-800 dark:text-slate-100" style="font-size: ${state.urduSize}px;">
+                                                ${ayah.urdu}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ` : ''}
+
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Convert Western Digits to Eastern Arabic Verse End Numerals
+        function toArabicDigits(num) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return num.toString().replace(/\d/g, d => arabicDigits[d]);
+        }
+
+        // Audio Playback Engine
+        function getAudioCandidates(ayah) {
+            const surahNum = state.currentSurahNumber || 1;
+            const ayahNum = ayah.numberInSurah || 1;
+            const globalNum = ayah.globalNumber;
+            const reciterCfg = RECITER_AUDIO_SOURCES[state.reciter] || {
+                islamicNetworkId: state.reciter,
+                everyAyahFolder: null
+            };
+
+            const urls = [];
+            if (reciterCfg.everyAyahFolder) {
+                const sss = String(surahNum).padStart(3, '0');
+                const aaa = String(ayahNum).padStart(3, '0');
+                urls.push(`https://everyayah.com/data/${reciterCfg.everyAyahFolder}/${sss}${aaa}.mp3`);
+            }
+            if (globalNum) {
+                urls.push(`https://cdn.islamic.network/quran/audio/128/${reciterCfg.islamicNetworkId}/${globalNum}.mp3`);
+                urls.push(`https://cdn.alquran.cloud/media/audio/ayah/${reciterCfg.islamicNetworkId}/${globalNum}`);
+            }
+            return [...new Set(urls)];
+        }
+
+        function getAudioUrl(globalAyahNumber, fallback = false) {
+            const ayah = state.currentSurahData && state.currentSurahData[state.activeAyahIndex];
+            const candidates = ayah && ayah.globalNumber === globalAyahNumber
+                ? getAudioCandidates(ayah)
+                : [
+                    `https://cdn.islamic.network/quran/audio/128/${state.reciter}/${globalAyahNumber}.mp3`,
+                    `https://cdn.alquran.cloud/media/audio/ayah/${state.reciter}/${globalAyahNumber}`
+                ];
+            return fallback ? (candidates[1] || candidates[0]) : candidates[0];
+        }
+
+        function attemptAudioPlay(ayah, candidateIndex = 0) {
+            const candidates = getAudioCandidates(ayah);
+            if (!candidates.length || candidateIndex >= candidates.length) {
+                state.isPlaying = false;
+                updatePlayPauseIcons();
+                highlightActiveAyahCard();
+                showToast('Unable to play audio stream. Check connection.', true);
+                return;
+            }
+
+            const url = candidates[candidateIndex];
+            audioEl.dataset.candidateIndex = String(candidateIndex);
+            audioEl.pause();
+            audioEl.removeAttribute('src');
+            audioEl.src = url;
+            audioEl.load();
+            audioEl.playbackRate = parseFloat(document.getElementById('playback-speed').value) || 1;
+
+            const playPromise = audioEl.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((err) => {
+                    if (err && err.name === 'AbortError') return;
+                    if (candidateIndex + 1 < candidates.length) {
+                        attemptAudioPlay(ayah, candidateIndex + 1);
+                        return;
+                    }
+                    state.isPlaying = false;
+                    updatePlayPauseIcons();
+                    highlightActiveAyahCard();
+                    console.warn('Playback prevented or audio unavailable:', err);
+                    showToast('Unable to play audio stream. Check connection.', true);
+                });
+            }
+        }
+
+        function prepareAudioForAyah(index, autoPlay = true) {
+            if (!state.currentSurahData || !state.currentSurahData[index]) return;
+
+            state.activeAyahIndex = index;
+            const ayah = state.currentSurahData[index];
+
+            // Update Player UI
+            document.getElementById('player-badge').textContent = `${state.currentSurahNumber}:${ayah.numberInSurah}`;
+            document.getElementById('player-title').textContent = `${state.currentSurahMeta.englishName} • Ayah ${ayah.numberInSurah}`;
+            document.getElementById('player-reciter').textContent = RECITER_NAMES[state.reciter] || state.reciter;
+
+            const candidates = getAudioCandidates(ayah);
+            audioEl.dataset.candidateIndex = '0';
+            audioEl.src = candidates[0] || '';
+            audioEl.load();
+            audioEl.playbackRate = parseFloat(document.getElementById('playback-speed').value) || 1;
+
+            highlightActiveAyahCard();
+
+            if (autoPlay) {
+                state.isPlaying = true;
+                updatePlayPauseIcons();
+                attemptAudioPlay(ayah, 0);
+            }
+        }
+
+        window.playSpecificAyah = (index) => {
+            if (state.activeAyahIndex === index && state.isPlaying) {
+                pauseAudio();
+            } else {
+                prepareAudioForAyah(index, true);
+            }
+        };
+
+        function togglePlayPause() {
+            if (!state.currentSurahData || !state.currentSurahData[state.activeAyahIndex]) return;
+            const ayah = state.currentSurahData[state.activeAyahIndex];
+            if (!audioEl.src || audioEl.src === window.location.href) {
+                prepareAudioForAyah(state.activeAyahIndex, true);
+                return;
+            }
+            if (audioEl.paused) {
+                state.isPlaying = true;
+                updatePlayPauseIcons();
+                highlightActiveAyahCard();
+                const startIdx = parseInt(audioEl.dataset.candidateIndex || '0', 10) || 0;
+                attemptAudioPlay(ayah, startIdx);
+            } else {
+                pauseAudio();
+            }
+        }
+
+        function pauseAudio() {
+            try {
+                audioEl.pause();
+            } catch (err) {
+                console.warn('Pause warning:', err);
+            }
+            state.isPlaying = false;
+            updatePlayPauseIcons();
+            highlightActiveAyahCard();
+        }
+
+        function stopAudio() {
+            try {
+                audioEl.pause();
+                audioEl.removeAttribute('src');
+                audioEl.currentTime = 0;
+            } catch (err) {
+                console.warn('Stop audio warning:', err);
+            }
+            state.isPlaying = false;
+            updatePlayPauseIcons();
+        }
+
+        function updatePlayPauseIcons() {
+            const mainIcon = document.getElementById('main-play-icon');
+            const bannerBtn = document.getElementById('play-surah-btn');
+            if (state.isPlaying) {
+                mainIcon.className = 'fa-solid fa-pause';
+                bannerBtn.innerHTML = `<i class="fa-solid fa-pause"></i><span>Pause Recitation</span>`;
+            } else {
+                mainIcon.className = 'fa-solid fa-play ml-0.5';
+                bannerBtn.innerHTML = `<i class="fa-solid fa-play"></i><span>Recite Full Surah</span>`;
+            }
+        }
+
+        function highlightActiveAyahCard() {
+            // Re-render card states cleanly or update DOM classes directly for smooth performance
+            document.querySelectorAll('[id^="ayah-card-"]').forEach((card, idx) => {
+                const isCurrent = idx === state.activeAyahIndex && state.isPlaying;
+                if (isCurrent) {
+                    card.classList.add('border-emerald-500', 'ayah-active', 'bg-emerald-50/30', 'dark:bg-emerald-950/20');
+                    card.classList.remove('border-stone-200/80', 'dark:border-slate-800');
+                    if (state.autoScroll) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                } else {
+                    card.classList.remove('border-emerald-500', 'ayah-active', 'bg-emerald-50/30', 'dark:bg-emerald-950/20');
+                    card.classList.add('border-stone-200/80', 'dark:border-slate-800');
+                }
+            });
+        }
+
+        // Bookmarks Management
+        window.toggleBookmark = (ayahNumberInSurah) => {
+            const existingIdx = state.bookmarks.findIndex(
+                b => b.surah === state.currentSurahNumber && b.ayah === ayahNumberInSurah
+            );
+
+            if (existingIdx > -1) {
+                state.bookmarks.splice(existingIdx, 1);
+                showToast('Bookmark removed');
+            } else {
+                state.bookmarks.unshift({
+                    surah: state.currentSurahNumber,
+                    surahName: state.currentSurahMeta.englishName,
+                    ayah: ayahNumberInSurah,
+                    timestamp: Date.now()
+                });
+                showToast(`Bookmarked ${state.currentSurahMeta.englishName} ${state.currentSurahNumber}:${ayahNumberInSurah}`);
+            }
+
+            localStorage.setItem('albayan_bookmarks', JSON.stringify(state.bookmarks));
+            updateBookmarkCount();
+            renderAyahs();
+            renderBookmarksList();
+        };
+
+        function updateBookmarkCount() {
+            document.getElementById('bookmark-count').textContent = state.bookmarks.length;
+        }
+
+        function renderBookmarksList() {
+            if (!state.bookmarks.length) {
+                bookmarksListEl.innerHTML = `
+                    <div class="text-center py-12 px-4">
+                        <i class="fa-regular fa-bookmark text-2xl text-slate-300 dark:text-slate-600 mb-2"></i>
+                        <p class="text-xs font-medium text-slate-500">No bookmarks saved yet.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Click the bookmark icon on any verse to save your place.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            bookmarksListEl.innerHTML = state.bookmarks.map(b => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200/70 dark:border-slate-700/70">
+                    <button onclick="jumpToBookmark(${b.surah}, ${b.ayah})" class="flex-1 text-left cursor-pointer">
+                        <p class="text-xs font-bold text-slate-800 dark:text-white">${b.surahName}</p>
+                        <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Surah ${b.surah}, Ayah ${b.ayah}</p>
+                    </button>
+                    <button onclick="removeBookmarkDirect(${b.surah}, ${b.ayah})" class="p-2 text-slate-400 hover:text-red-500 transition cursor-pointer" title="Delete Bookmark">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.jumpToBookmark = async (surahNum, ayahNum) => {
+            closeMobileSidebar();
+            if (state.currentSurahNumber !== surahNum) {
+                await loadSurah(surahNum);
+            }
+            const targetIdx = ayahNum - 1;
+            const el = document.getElementById(`ayah-card-${targetIdx}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('ring-2', 'ring-amber-400');
+                setTimeout(() => el.classList.remove('ring-2', 'ring-amber-400'), 2000);
+            }
+        };
+
+        window.removeBookmarkDirect = (surahNum, ayahNum) => {
+            state.bookmarks = state.bookmarks.filter(b => !(b.surah === surahNum && b.ayah === ayahNum));
+            localStorage.setItem('albayan_bookmarks', JSON.stringify(state.bookmarks));
+            updateBookmarkCount();
+            renderBookmarksList();
+            if (state.currentSurahNumber === surahNum) renderAyahs();
+        };
+
+        // Copy Verse & Translations to Clipboard (using document.execCommand fallback for iframe safety)
+        window.copyAyahText = (index) => {
+            const ayah = state.currentSurahData[index];
+            const translitBlock = ayah.transliteration ? `\n\n[Roman Transliteration]\n${ayah.transliteration}` : '';
+            const formatted = `${ayah.arabic}${translitBlock}\n\n[English - Sahih International]\n${ayah.english}\n\n[اردو - فتح محمد جالندھری]\n${ayah.urdu}\n\n— Quran ${state.currentSurahMeta.englishName} (${state.currentSurahNumber}:${ayah.numberInSurah})`;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = formatted;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(`Copied Ayah ${state.currentSurahNumber}:${ayah.numberInSurah} to clipboard`);
+            } catch (err) {
+                console.error('Copy failed:', err);
+                showToast('Unable to copy text', true);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        };
+
+        // Toast Helper
+        let toastTimeout;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = isError
+                ? 'fa-solid fa-circle-exclamation text-red-400'
+                : 'fa-solid fa-circle-check text-emerald-400';
+
+            toast.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+            }, 2600);
+        }
+
+        // Format seconds as MM:SS
+        function formatTime(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Mobile Sidebar Helpers
+        function openMobileSidebar() {
+            document.getElementById('surah-sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.remove('hidden');
+        }
+
+        function closeMobileSidebar() {
+            document.getElementById('surah-sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-backdrop').classList.add('hidden');
+        }
+
+        // Sync Repeat Mode UI across Settings & Audio Bar
+        function syncRepeatUI() {
+            const checkbox = document.getElementById('toggle-repeat-ayah');
+            const btn = document.getElementById('player-repeat-btn');
+            if (checkbox) checkbox.checked = state.repeatAyah;
+            if (btn) {
+                btn.innerHTML = `<i class="fa-solid fa-repeat mr-1"></i> ${state.repeatAyah ? 'Loop On' : 'Loop Off'}`;
+                btn.className = state.repeatAyah
+                    ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition cursor-pointer'
+                    : 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-emerald-600 transition cursor-pointer';
+            }
+        }
+
+        // Wire up all DOM & Audio Event Listeners
+        function setupEventListeners() {
+            // Primary Page Switcher (Quran vs Hadith)
+            document.getElementById('nav-quran-btn')?.addEventListener('click', () => switchPage('quran'));
+            document.getElementById('nav-hadith-btn')?.addEventListener('click', () => switchPage('hadith'));
+            document.getElementById('mobile-nav-quran-btn')?.addEventListener('click', () => switchPage('quran'));
+            document.getElementById('mobile-nav-hadith-btn')?.addEventListener('click', () => switchPage('hadith'));
+
+            // Hadith Search & Chapter Navigation
+            document.getElementById('hadith-search-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                runHadithSearch(document.getElementById('hadith-search-input').value);
+            });
+            document.getElementById('hadith-clear-search-btn')?.addEventListener('click', () => {
+                document.getElementById('hadith-search-input').value = '';
+                runHadithSearch('');
+            });
+            document.getElementById('hadith-chapter-select')?.addEventListener('change', (e) => {
+                const idx = parseInt(e.target.value, 10) || 0;
+                loadHadithBook(state.hadithBookId, idx);
+            });
+            document.getElementById('hadith-prev-chapter-btn')?.addEventListener('click', () => {
+                if (state.hadithChapterIndex > 0) {
+                    loadHadithBook(state.hadithBookId, state.hadithChapterIndex - 1);
+                }
+            });
+            document.getElementById('hadith-next-chapter-btn')?.addEventListener('click', () => {
+                loadHadithBook(state.hadithBookId, state.hadithChapterIndex + 1);
+            });
+
+            // Theme Toggle
+            document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+                state.darkMode = !state.darkMode;
+                applyTheme();
+            });
+
+            // Mobile Sidebar Controls
+            document.getElementById('mobile-sidebar-btn').addEventListener('click', openMobileSidebar);
+            document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+            document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+            // Surah vs Bookmarks Tabs
+            const tabSurahs = document.getElementById('tab-surahs');
+            const tabBookmarks = document.getElementById('tab-bookmarks');
+            const searchWrapper = document.getElementById('surah-search-wrapper');
+
+            tabSurahs.addEventListener('click', () => {
+                tabSurahs.className = 'py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-xs transition cursor-pointer';
+                tabBookmarks.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+                surahListEl.classList.remove('hidden');
+                bookmarksListEl.classList.add('hidden');
+                searchWrapper.classList.remove('hidden');
+            });
+
+            tabBookmarks.addEventListener('click', () => {
+                tabBookmarks.className = 'py-1.5 text-xs font-semibold rounded-lg bg-white dark:bg-slate-700 text-emerald-700 dark:text-emerald-400 shadow-xs transition cursor-pointer';
+                tabSurahs.className = 'py-1.5 text-xs font-semibold rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer';
+                bookmarksListEl.classList.remove('hidden');
+                surahListEl.classList.add('hidden');
+                searchWrapper.classList.add('hidden');
+                renderBookmarksList();
+            });
+
+            // Surah Search Filter
+            document.getElementById('surah-search').addEventListener('input', (e) => {
+                const q = e.target.value.trim().toLowerCase();
+                if (!q) {
+                    renderSurahList(state.surahs);
+                    return;
+                }
+                const filtered = state.surahs.filter(s =>
+                    String(s.number).includes(q) ||
+                    s.englishName.toLowerCase().includes(q) ||
+                    s.englishNameTranslation.toLowerCase().includes(q) ||
+                    s.name.includes(q)
+                );
+                renderSurahList(filtered);
+            });
+
+            // Reciter Selection (Desktop & Mobile)
+            const handleReciterChange = (newReciter) => {
+                state.reciter = newReciter;
+                localStorage.setItem('albayan_reciter', newReciter);
+                document.getElementById('reciter-select').value = newReciter;
+                document.getElementById('mobile-reciter-select').value = newReciter;
+                document.getElementById('player-reciter').textContent = RECITER_NAMES[newReciter];
+
+                if (state.currentSurahData && state.currentSurahData[state.activeAyahIndex]) {
+                    const wasPlaying = state.isPlaying;
+                    const currentTime = audioEl.currentTime;
+                    prepareAudioForAyah(state.activeAyahIndex, wasPlaying);
+                    if (wasPlaying && currentTime > 0) {
+                        audioEl.addEventListener('loadedmetadata', function seekOnce() {
+                            audioEl.removeEventListener('loadedmetadata', seekOnce);
+                            if (currentTime < audioEl.duration) audioEl.currentTime = currentTime;
+                        });
+                    }
+                }
+            };
+
+            document.getElementById('reciter-select').addEventListener('change', (e) => handleReciterChange(e.target.value));
+            document.getElementById('mobile-reciter-select').addEventListener('change', (e) => handleReciterChange(e.target.value));
+
+            // Translation Layout Buttons
+            document.getElementById('layout-parallel-btn').addEventListener('click', () => {
+                state.layout = 'parallel';
+                localStorage.setItem('albayan_layout', 'parallel');
+                updateLayoutButtons();
+                renderAyahs();
+            });
+
+            document.getElementById('layout-stacked-btn').addEventListener('click', () => {
+                state.layout = 'stacked';
+                localStorage.setItem('albayan_layout', 'stacked');
+                updateLayoutButtons();
+                renderAyahs();
+            });
+
+            // Audio Transport & Banner Recite Button
+            document.getElementById('play-surah-btn').addEventListener('click', () => {
+                if (state.isPlaying) {
+                    pauseAudio();
+                } else {
+                    prepareAudioForAyah(state.activeAyahIndex || 0, true);
+                }
+            });
+
+            document.getElementById('main-play-btn').addEventListener('click', togglePlayPause);
+
+            document.getElementById('prev-ayah-btn').addEventListener('click', () => {
+                if (!state.currentSurahData) return;
+                if (state.activeAyahIndex > 0) {
+                    prepareAudioForAyah(state.activeAyahIndex - 1, state.isPlaying);
+                } else if (state.currentSurahNumber > 1) {
+                    selectSurah(state.currentSurahNumber - 1);
+                }
+            });
+
+            document.getElementById('next-ayah-btn').addEventListener('click', () => {
+                if (!state.currentSurahData) return;
+                if (state.activeAyahIndex < state.currentSurahData.length - 1) {
+                    prepareAudioForAyah(state.activeAyahIndex + 1, state.isPlaying);
+                } else if (state.currentSurahNumber < 114) {
+                    selectSurah(state.currentSurahNumber + 1);
+                }
+            });
+
+            // Playback Speed & Loop Controls
+            document.getElementById('playback-speed').addEventListener('change', (e) => {
+                audioEl.playbackRate = parseFloat(e.target.value) || 1;
+            });
+
+            document.getElementById('player-repeat-btn').addEventListener('click', () => {
+                state.repeatAyah = !state.repeatAyah;
+                syncRepeatUI();
+            });
+
+            document.getElementById('toggle-repeat-ayah').addEventListener('change', (e) => {
+                state.repeatAyah = e.target.checked;
+                syncRepeatUI();
+            });
+
+            document.getElementById('toggle-autoscroll').addEventListener('change', (e) => {
+                state.autoScroll = e.target.checked;
+            });
+
+            // Audio Progress & Seeking
+            audioEl.addEventListener('timeupdate', () => {
+                const progressBar = document.getElementById('audio-progress-bar');
+                const timeEl = document.getElementById('audio-time');
+                if (audioEl.duration && Number.isFinite(audioEl.duration)) {
+                    const pct = (audioEl.currentTime / audioEl.duration) * 100;
+                    progressBar.style.width = `${pct}%`;
+                    timeEl.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+                } else {
+                    progressBar.style.width = '0%';
+                    timeEl.textContent = '00:00 / 00:00';
+                }
+            });
+
+            document.getElementById('audio-progress-container').addEventListener('click', (e) => {
+                if (!audioEl.duration || !Number.isFinite(audioEl.duration)) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                audioEl.currentTime = ratio * audioEl.duration;
+            });
+
+            // Advance to next Ayah or repeat current Ayah when finished
+            audioEl.addEventListener('ended', () => {
+                if (state.repeatAyah) {
+                    audioEl.currentTime = 0;
+                    const playAgain = audioEl.play();
+                    if (playAgain && typeof playAgain.catch === 'function') {
+                        playAgain.catch(() => {});
+                    }
+                    return;
+                }
+
+                if (state.currentSurahData && state.activeAyahIndex < state.currentSurahData.length - 1) {
+                    prepareAudioForAyah(state.activeAyahIndex + 1, true);
+                } else {
+                    stopAudio();
+                    highlightActiveAyahCard();
+                }
+            });
+
+            audioEl.addEventListener('error', () => {
+                if (!state.isPlaying) return;
+                const ayah = state.currentSurahData && state.currentSurahData[state.activeAyahIndex];
+                const nextIdx = (parseInt(audioEl.dataset.candidateIndex || '0', 10) || 0) + 1;
+                const candidates = ayah ? getAudioCandidates(ayah) : [];
+                if (ayah && nextIdx < candidates.length) {
+                    attemptAudioPlay(ayah, nextIdx);
+                } else {
+                    state.isPlaying = false;
+                    updatePlayPauseIcons();
+                    highlightActiveAyahCard();
+                    showToast('Unable to play audio stream. Check connection.', true);
+                }
+            });
+
+            window.addEventListener('unhandledrejection', (event) => {
+                const reasonName = event.reason && event.reason.name;
+                if (reasonName === 'NotSupportedError' || reasonName === 'AbortError') {
+                    event.preventDefault();
+                }
+            });
+
+            // Settings Modal Open / Close
+            const settingsModal = document.getElementById('settings-modal');
+            document.getElementById('settings-toggle-btn').addEventListener('click', () => {
+                settingsModal.classList.remove('hidden');
+            });
+            document.getElementById('close-settings-btn').addEventListener('click', () => {
+                settingsModal.classList.add('hidden');
+            });
+            document.getElementById('settings-backdrop').addEventListener('click', () => {
+                settingsModal.classList.add('hidden');
+            });
+
+            // Font Size Sliders
+            document.getElementById('arabic-size-slider').addEventListener('input', (e) => {
+                state.arabicSize = parseInt(e.target.value);
+                localStorage.setItem('albayan_arabic_size', state.arabicSize);
+                document.getElementById('arabic-size-label').textContent = `${state.arabicSize}px`;
+                renderAyahs();
+            });
+
+            document.getElementById('english-size-slider').addEventListener('input', (e) => {
+                state.englishSize = parseInt(e.target.value);
+                localStorage.setItem('albayan_english_size', state.englishSize);
+                document.getElementById('english-size-label').textContent = `${state.englishSize}px`;
+                renderAyahs();
+            });
+
+            document.getElementById('urdu-size-slider').addEventListener('input', (e) => {
+                state.urduSize = parseInt(e.target.value);
+                localStorage.setItem('albayan_urdu_size', state.urduSize);
+                document.getElementById('urdu-size-label').textContent = `${state.urduSize}px`;
+                renderAyahs();
+            });
+
+            document.getElementById('translit-size-slider').addEventListener('input', (e) => {
+                state.translitSize = parseInt(e.target.value);
+                localStorage.setItem('albayan_translit_size', state.translitSize);
+                document.getElementById('translit-size-label').textContent = `${state.translitSize}px`;
+                renderAyahs();
+            });
+
+            // Language & Transliteration Visibility Toggles
+            document.getElementById('toggle-transliteration').addEventListener('change', (e) => {
+                state.showTransliteration = e.target.checked;
+                localStorage.setItem('albayan_show_tr', state.showTransliteration);
+                renderAyahs();
+            });
+
+            document.getElementById('toggle-english').addEventListener('change', (e) => {
+                state.showEnglish = e.target.checked;
+                localStorage.setItem('albayan_show_en', state.showEnglish);
+                renderAyahs();
+            });
+
+            document.getElementById('toggle-urdu').addEventListener('change', (e) => {
+                state.showUrdu = e.target.checked;
+                localStorage.setItem('albayan_show_ur', state.showUrdu);
+                renderAyahs();
+            });
+
+            // Reset Settings
+            document.getElementById('reset-settings-btn').addEventListener('click', () => {
+                state.arabicSize = 32;
+                state.englishSize = 15;
+                state.urduSize = 19;
+                state.translitSize = 14;
+                state.showTransliteration = true;
+                state.showEnglish = true;
+                state.showUrdu = true;
+                state.layout = 'parallel';
+                localStorage.removeItem('albayan_arabic_size');
+                localStorage.removeItem('albayan_english_size');
+                localStorage.removeItem('albayan_urdu_size');
+                localStorage.removeItem('albayan_translit_size');
+                localStorage.removeItem('albayan_show_tr');
+                localStorage.removeItem('albayan_show_en');
+                localStorage.removeItem('albayan_show_ur');
+                localStorage.removeItem('albayan_layout');
+                syncControlsWithState();
+                renderAyahs();
+                showToast('Display settings reset to defaults');
+            });
+
+            // Bottom Surah Prev/Next Navigation
+            document.getElementById('prev-surah-btn').addEventListener('click', () => {
+                if (state.currentSurahNumber > 1) selectSurah(state.currentSurahNumber - 1);
+            });
+            document.getElementById('next-surah-btn').addEventListener('click', () => {
+                if (state.currentSurahNumber < 114) selectSurah(state.currentSurahNumber + 1);
+            });
+
+            // Retry Button
+            document.getElementById('retry-btn').addEventListener('click', () => loadSurah(state.currentSurahNumber));
+
+            // Keyboard Shortcuts (Space to Play/Pause)
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+                    e.preventDefault();
+                    togglePlayPause();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
